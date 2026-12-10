@@ -16,13 +16,18 @@
           {
             "group": "Get Started",
             "pages": [
-              "introduction"
+              "introduction",
+              "guides/credits"
             ]
           },
           {
-            "group": "Application Guide",
+            "group": "Products",
             "pages": [
-              "bulk-analysis/introduction"
+              "guides/chrome-extension",
+              "guides/singular-intelligence",
+              "guides/bulk-intelligence",
+              "guides/discovery",
+              "guides/oversight"
             ]
           }
         ]
@@ -106,5 +111,11 @@
     "socials": {
       "linkedin": "https://www.linkedin.com/company/rivin-ai"
     }
-  }
+  },
+  "redirects": [
+    {
+      "source": "/bulk-analysis/introduction",
+      "destination": "/guides/bulk-intelligence"
+    }
+  ]
 }
