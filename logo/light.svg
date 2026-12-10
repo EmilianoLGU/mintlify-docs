@@ -3,5 +3,5 @@
     <path d="M10 30 L28 12 L28 18 L16 30 Z"/>
     <path d="M22 12 L36 12 L36 26 L30 26 L30 18 L22 18 Z"/>
   </g>
-  <text x="30" y="24" font-family="Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="600" letter-spacing="-0.55" fill="#131b2e">Rivin<tspan fill="#0062ff">.ai</tspan></text>
+  <text x="30" y="24" font-family="Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="600" letter-spacing="-0.55" fill="#131b2e">Rivin.ai</text>
 </svg>
