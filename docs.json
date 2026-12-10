@@ -28,6 +28,12 @@
             "pages": [
               "guides/credits"
             ]
+          },
+          {
+            "group": "Developers",
+            "pages": [
+              "guides/api"
+            ]
           }
         ]
       }
@@ -77,11 +83,11 @@
     },
     {
       "source": "/introduction",
-      "destination": "/guides/singular-intelligence"
+      "destination": "/guides/api"
     },
     {
       "source": "/api-reference/:slug*",
-      "destination": "/guides/singular-intelligence"
+      "destination": "/guides/api"
     }
   ]
 }
