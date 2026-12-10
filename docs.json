@@ -23,11 +23,11 @@
           {
             "group": "Products",
             "pages": [
+              "guides/chrome-extension",
               "guides/singular-intelligence",
               "guides/bulk-intelligence",
               "guides/discovery",
-              "guides/oversight",
-              "guides/chrome-extension"
+              "guides/oversight"
             ]
           }
         ]
