@@ -1,7 +1,7 @@
 {
   "$schema": "https://docs.rivin.ai/docs.json",
   "theme": "mint",
-  "name": "Rivin.ai Developer API",
+  "name": "Rivin.ai Docs",
   "colors": {
     "primary": "#0062FF",
     "light": "#0062FF",
@@ -14,13 +14,6 @@
         "tab": "Guides",
         "groups": [
           {
-            "group": "Get Started",
-            "pages": [
-              "introduction",
-              "guides/credits"
-            ]
-          },
-          {
             "group": "Products",
             "pages": [
               "guides/chrome-extension",
@@ -29,41 +22,11 @@
               "guides/discovery",
               "guides/oversight"
             ]
-          }
-        ]
-      },
-      {
-        "tab": "API Reference",
-        "groups": [
-          {
-            "group": "API Documentation",
-            "pages": [
-              "api-reference/introduction"
-            ]
           },
           {
-            "group": "Product Endpoints",
+            "group": "Account",
             "pages": [
-              "api-reference/endpoint/get-walmart-product-details",
-              "api-reference/endpoint/get-walmart-product-fees",
-              "api-reference/endpoint/get-walmart-product-offers",
-              "api-reference/endpoint/get-walmart-product-price-history",
-              "api-reference/endpoint/get-walmart-product-units-sold-history"
-            ]
-          },
-          {
-            "group": "Oversight Endpoints",
-            "pages": [
-              "api-reference/endpoint/post-walmart-oversight-product",
-              "api-reference/endpoint/get-walmart-oversight-products",
-              "api-reference/endpoint/get-walmart-oversight-product",
-              "api-reference/endpoint/delete-walmart-oversight-product"
-            ]
-          },
-          {
-            "group": "User Endpoints",
-            "pages": [
-              "api-reference/endpoint/get-user-credits"
+              "guides/credits"
             ]
           }
         ]
@@ -71,11 +34,6 @@
     ],
     "global": {
       "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://docs.rivin.ai/api-reference/introduction",
-          "icon": "book-open-cover"
-        },
         {
           "anchor": "Community",
           "href": "https://discord.gg/ax9p3eNMup",
@@ -116,6 +74,14 @@
     {
       "source": "/bulk-analysis/introduction",
       "destination": "/guides/bulk-intelligence"
+    },
+    {
+      "source": "/introduction",
+      "destination": "/guides/singular-intelligence"
+    },
+    {
+      "source": "/api-reference/:slug*",
+      "destination": "/guides/singular-intelligence"
     }
   ]
 }
