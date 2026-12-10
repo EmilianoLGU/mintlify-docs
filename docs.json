@@ -37,21 +37,7 @@
           }
         ]
       }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Community",
-          "href": "https://discord.gg/ax9p3eNMup",
-          "icon": "discord"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://rivin.ai/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
+    ]
   },
   "logo": {
     "light": "/logo/light.svg",

@@ -16,7 +16,7 @@ description: "Upload a supplier list. Get every Walmart match with profit, ROI a
     </Frame>
   </Step>
   <Step title="Map your columns">
-    Columns are detected for you. **Product code** (UPC, EAN or Walmart item ID) is the only required column. Add **Your cost** to see profit and ROI, and **Product title** so AI can find every Walmart listing of the product. Use **Case pack** if your cost is per case. Click **Continue**. Your mapping is saved for files with the same columns.
+    Columns are detected for you. **Product code** (UPC, EAN or Walmart item ID) is the only required column. Add **Your cost** to see profit and ROI. Add **Product title** too: AI uses it to find every Walmart listing of the product (see [AI matching](#ai-matching)). Use **Case pack** if your cost is per case. Click **Continue**. Your mapping is saved for files with the same columns.
 
     <Frame>
       <img src="/images/guides/bulk-map.jpg" alt="Column mapping step with detected columns and sample values" />
@@ -52,20 +52,42 @@ description: "Upload a supplier list. Get every Walmart match with profit, ROI a
   </Step>
 </Steps>
 
+## AI matching
+
+**Include a product title column. It's the biggest boost to your match rate.**
+
+A barcode finds one listing at best, and many supplier codes aren't on Walmart at all. With titles, Rivin's AI reads each product name and finds the matching Walmart listings: different pack sizes, other sellers' listings, and products your barcode missed. Every match it finds is free (see [What it costs](#what-it-costs)).
+
+<Tip>
+No title column? The scan still runs on barcodes alone, but you'll see fewer matches and more **Not on Walmart** rows.
+</Tip>
+
+Every match shows a confidence in the **Match type** column:
+
+| Confidence | What it means | What happens |
+|---|---|---|
+| <span style={{color: "#16a34a"}}>**High**</span> | Same product. Brand, item, size and count line up. | Counted in Winners and full details. |
+| <span style={{color: "#0062FF"}}>**Medium**</span> | Very likely the same product, with a small difference worth a look. | Counted in Winners and full details. |
+| <span style={{color: "#ca8a04"}}>**Low**</span> | Possibly the same product, but something differs, like the count per pack. | Left out of Winners until you click **Correct match**. |
+| <span style={{color: "#dc2626"}}>**Very low**</span> | Probably a different product. | Left out of Winners until you click **Correct match**. |
+
+- **Correct match** confirms a Low or Very low row so it counts like any other.
+- **Not a match** hides the row. It won't be matched again in that scan.
+- Barcode matches get a confidence too, so a barcode that points to the wrong product gets flagged.
+
 ## What it costs
 
 | Item | Credits |
 |---|---|
-| Each unique product code | 5 |
+| Each unique product code you upload | 5 |
 | Repeated codes and invalid rows | Free |
 | Full details, AI matching and pack checks | Included |
 | Open a row in Singular Intelligence | 100 (free if opened in the last 24 hours) |
 
-Every unique code is charged whether or not it's on Walmart. Failed lookups are refunded.
+**You pay per code you upload, not per match.** A code costs 5 credits whether it matches one Walmart listing, several or none. Extra listings found by AI matching cost nothing. Failed lookups are refunded.
 
 ## Good to know
 
-- **AI matched** rows show a confidence: High, Medium, Low or Very low. Low and Very low stay out of Winners until you click **Correct match**.
 - **Pack ×N** means the Walmart listing holds a different count than your row. Profit uses your cost × the pack.
 - **Run all matches** gets full details for every match, not just your shortlist.
 - Format code columns as text in Excel. Codes like "1.2E+11" can't be read.
