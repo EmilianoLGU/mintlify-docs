@@ -2,13 +2,13 @@
 title: "Buy box history"
 sidebarTitle: "GET /items/{item_id}/buybox"
 description: "Buy box price and holder over time for one Walmart product, with stats for every window."
-keywords: ["buy box", "price history", "buybox api", "seller rotation", "api"]
-tag: "SOON"
+keywords:
+  - "buy box"
+  - "price history"
+  - "buybox api"
+  - "seller rotation"
+  - "api"
 ---
-
-<Warning>
-**Coming soon.** This endpoint is not live yet. Contact your Rivin account manager for early access.
-</Warning>
 
 ```http
 GET /api/v2/items/{item_id}/buybox?range=90d
@@ -37,7 +37,7 @@ Every call is a flat price. A product with no price recorded in the range (`stat
 </ParamField>
 
 ```bash
-curl "$RIVIN_API_BASE/api/v2/items/100824391/buybox?range=90d" \
+curl "https://rivin.ai/api/v2/items/100824391/buybox?range=90d" \
   -H "Authorization: Bearer $RIVIN_API_KEY"
 ```
 
@@ -203,12 +203,14 @@ Example values are made up.
 
 - Averages are weighted by time: a price held for 10 days counts 10 times as much as one held for a day. Time with no buy box holder and time with no data are left out.
 - Times in `timeline` are Unix milliseconds. Every other time is ISO 8601 UTC.
-- This endpoint always answers straight away from stored history.
+- This endpoint answers straight away from stored history. For a product we've never seen, you get `202` with `DATA_PENDING` while we pull it; retry after `retry_after_seconds`. See [waiting for data](/guides/api#waiting-for-data).
 
 ## Errors
 
 | Status | Code | Credits |
 | --- | --- | --- |
+| 202 | `DATA_PENDING` | Free |
 | 400 | `INVALID_ITEM_ID`, `INVALID_RANGE` | Free |
 | 402 | `NOT_ENOUGH_CREDITS` | Free |
-| 404 | `NOT_FOUND` | 3 |
+
+A product with no buy box data answers `200` with `status: no_data`, free.

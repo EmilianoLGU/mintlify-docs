@@ -2,13 +2,14 @@
 title: "Sales estimates"
 sidebarTitle: "GET /items/{item_id}/sales"
 description: "Estimated units and revenue by day for one Walmart product, split by seller, with stats for every window."
-keywords: ["sales", "units sold", "revenue", "sales estimates api", "walmart sales", "api"]
-tag: "SOON"
+keywords:
+  - "sales"
+  - "units sold"
+  - "revenue"
+  - "sales estimates api"
+  - "walmart sales"
+  - "api"
 ---
-
-<Warning>
-**Coming soon.** This endpoint is not live yet. Contact your Rivin account manager for early access.
-</Warning>
 
 ```http
 GET /api/v2/items/{item_id}/sales?range=90d
@@ -37,7 +38,7 @@ Every call is a flat price, charged only when `status` is `ok`. Products with to
 </ParamField>
 
 ```bash
-curl "$RIVIN_API_BASE/api/v2/items/100824391/sales?range=90d" \
+curl "https://rivin.ai/api/v2/items/100824391/sales?range=90d" \
   -H "Authorization: Bearer $RIVIN_API_KEY"
 ```
 
@@ -180,18 +181,19 @@ Example values are made up.
 
 ## Waiting for data
 
-When the range reaches further back than the data we hold, or the estimate is more than 7 days old, you get `202` with a job instead:
+When we have no estimate for a product yet, we start pulling its data and answer `202`:
 
 ```json
 {
-  "job_id": "job_8f2c",
-  "status": "queued",
-  "poll": "/api/v2/jobs/job_8f2c",
-  "credits": 400
+  "error": {
+    "code": "DATA_PENDING",
+    "message": "We're pulling this product's data. Retry in a few minutes.",
+    "retry_after_seconds": 180
+  }
 }
 ```
 
-Poll the job until it's done. It then returns the same response as above. You're charged once, when the data is ready.
+Retry the same call after `retry_after_seconds` (also in the `Retry-After` header). The `202` is free. You're charged the normal price once estimates come back. If we still can't estimate it, you get `status: not_estimated`, free.
 
 ## Good to know
 
@@ -202,6 +204,6 @@ Poll the job until it's done. It then returns the same response as above. You're
 
 | Status | Code | Credits |
 | --- | --- | --- |
+| 202 | `DATA_PENDING` | Free |
 | 400 | `INVALID_ITEM_ID`, `INVALID_RANGE` | Free |
 | 402 | `NOT_ENOUGH_CREDITS` | Free |
-| 404 | `NOT_FOUND` | 3 |

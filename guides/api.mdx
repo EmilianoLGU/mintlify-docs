@@ -9,10 +9,6 @@ keywords:
   - "product api"
 ---
 
-<Warning>
-  **Coming soon.** The endpoints on these pages are not live yet. Contact your Rivin account manager for early access.
-</Warning>
-
 **Every API endpoint serves one section of the Rivin app, so the API and the app always show the same numbers.**
 
 ## Endpoints
@@ -27,9 +23,17 @@ keywords:
 
 ## Access
 
-- API keys are issued per workspace. Contact your account manager to get one.
-- Send the key on every request: `Authorization: Bearer <your API key>`.
-- Your account manager also gives you the base URL. Every path on these pages starts with `/api/v2`.
+- The API is included on Scale and Custom plans. [Book a demo](https://cal.com/rivin-ai/30min) to add it to yours.
+- Create keys in the Rivin app under **Enterprise API**. Each key is shown once, so store it safely. Keys belong to your workspace.
+- Send the key on every request, as `Authorization: Bearer <your API key>` or `x-api-key: <your API key>`.
+- Base URL: `https://rivin.ai/api/v2`.
+
+```bash
+curl "https://rivin.ai/api/v2/items/100824391" \
+  -H "Authorization: Bearer $RIVIN_API_KEY"
+```
+
+- Your plan sets how many requests you can make per minute. Past it, you get `429` with `Retry-After: 60`.
 
 ## Credits
 
@@ -37,6 +41,7 @@ keywords:
 - Every call has a flat price, shown on each endpoint's page.
 - Every response carries `X-Credits-Used` and `X-Credits-Remaining` headers.
 - Invalid requests are free.
+- Every response carries an `X-Request-Id` header. Include it when you contact support.
 
 ## Conventions
 
@@ -53,10 +58,30 @@ keywords:
 
 | Status | Code | Meaning |
 | --- | --- | --- |
-| 400 | `INVALID_ITEM_ID`, `INVALID_RANGE` | The request is malformed. Free. |
+| 202 | `DATA_PENDING` | We're pulling this product's data. Retry the same call after the `Retry-After` seconds. Free. |
+| 400 | `INVALID_ITEM_ID`, `INVALID_RANGE`, `REQUEST_REJECTED` | The request is malformed. Free. |
 | 401 | `UNAUTHORIZED` | The API key is missing or invalid. |
+| 402 | `PAYMENT_REQUIRED` | Your plan doesn't include the API. |
 | 402 | `NOT_ENOUGH_CREDITS` | Your workspace has too few credits left. Free. |
+| 403 | `FORBIDDEN` | The API isn't turned on for your workspace. |
 | 404 | `NOT_FOUND` | No Walmart listing has this item ID. |
-| 429 | `RATE_LIMITED` | Too many requests. Wait and retry. |
+| 429 | `RATE_LIMITED` | Too many requests this minute. Retry after `Retry-After` seconds. |
+| 500 | `INTERNAL_ERROR` | Something went wrong on our side. Retry, or send us the `X-Request-Id`. |
+
+### Waiting for data
+
+When you ask for a product we don't hold yet, we start pulling it and answer `202`:
+
+```json
+{
+  "error": {
+    "code": "DATA_PENDING",
+    "message": "We're pulling this product's data. Retry in a few minutes.",
+    "retry_after_seconds": 60
+  }
+}
+```
+
+Retry the same call after `retry_after_seconds` (also in the `Retry-After` header). A `202` costs nothing. You're charged the normal price when the data comes back.
 
 Not a customer yet? [Book a demo](https://cal.com/rivin-ai/30min) or email [support@rivin.ai](mailto:support@rivin.ai).

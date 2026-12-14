@@ -2,13 +2,14 @@
 title: "Get a product"
 sidebarTitle: "GET /items/{item_id}"
 description: "One Walmart product: codes, category, buy box, offers, rating, package size, fees and profit."
-keywords: ["items", "product", "walmart item id", "fees", "profit", "api"]
-tag: "SOON"
+keywords:
+  - "items"
+  - "product"
+  - "walmart item id"
+  - "fees"
+  - "profit"
+  - "api"
 ---
-
-<Warning>
-**Coming soon.** This endpoint is not live yet. Contact your Rivin account manager for early access.
-</Warning>
 
 ```http
 GET /api/v2/items/{item_id}
@@ -33,7 +34,7 @@ Returns the product header from the Rivin app: codes, category, buy box, offers,
 </ParamField>
 
 ```bash
-curl "$RIVIN_API_BASE/api/v2/items/100824391?cost_cents=850" \
+curl "https://rivin.ai/api/v2/items/100824391?cost_cents=850" \
   -H "Authorization: Bearer $RIVIN_API_KEY"
 ```
 
@@ -50,7 +51,7 @@ curl "$RIVIN_API_BASE/api/v2/items/100824391?cost_cents=850" \
 <ResponseField name="variants_count" type="integer">Listings in the variant group.</ResponseField>
 <ResponseField name="pack_size" type="integer | null">Units in the listing, for example 4 for a 4-pack.</ResponseField>
 <ResponseField name="buybox" type="object | null">
-  The current buy box: `price_cents`, `price_type` (`regular`, `rollback` or `clearance`), `in_stock`, `seller` (`id`, `name`, `is_walmart`) and `fulfillment` (`wfs`, `seller` or `walmart`). `null` when nobody holds it.
+  The current buy box: `price_cents`, `price_type` (`regular`, `rollback` or `clearance`; `null` for now, coming soon), `in_stock`, `seller` (`id`, `name`, `is_walmart`) and `fulfillment` (`wfs`, `seller` or `walmart`). `null` when nobody holds it.
 </ResponseField>
 <ResponseField name="offers_count" type="integer">Sellers offering the listing.</ResponseField>
 <ResponseField name="rating, reviews_count" type="number, integer">Star rating and review count for the variant group.</ResponseField>
@@ -63,7 +64,7 @@ curl "$RIVIN_API_BASE/api/v2/items/100824391?cost_cents=850" \
 <ResponseField name="profit" type="object">
   Only when you send `cost_cents`: `cost_cents`, `profit_cents`, `roi` and `margin`.
 </ResponseField>
-<ResponseField name="image_url, images" type="string, string[]">Main image and every product image.</ResponseField>
+<ResponseField name="image_url, images" type="string, string[]">Main image, and the list of product images (the main image for now; more coming soon).</ResponseField>
 <ResponseField name="description, long_description" type="string | null">Product description and details, such as ingredients and directions. Always included.</ResponseField>
 <ResponseField name="updated_at" type="string">When this product's data was last checked.</ResponseField>
 
@@ -149,13 +150,14 @@ Example values are made up.
 ## Good to know
 
 - `referral_pct` is a percent: `15` is 15%. `roi` and `margin` are decimals: `0.396` is 39.6%.
-- If we need to refresh the product before answering, you get `202` with a job to poll. You're charged once, when the data is ready.
+- If we don't hold the product yet, you get `202` with `DATA_PENDING`. Retry after `retry_after_seconds` (usually a minute). The `202` is free. See [waiting for data](/guides/api#waiting-for-data).
 - To look up a UPC, GTIN or EAN instead of an item ID, use barcode lookups (coming soon).
 
 ## Errors
 
 | Status | Code | Credits |
 | --- | --- | --- |
-| 400 | `INVALID_ITEM_ID` | Free |
+| 202 | `DATA_PENDING` | Free |
+| 400 | `INVALID_ITEM_ID`, `REQUEST_REJECTED` | Free |
 | 402 | `NOT_ENOUGH_CREDITS` | Free |
 | 404 | `NOT_FOUND` | 3 |
