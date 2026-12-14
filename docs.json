@@ -78,5 +78,21 @@
       "source": "/api-reference/:slug*",
       "destination": "/guides/api"
     }
-  ]
+  ],
+  "api": {
+    "openapi": "https://rivin.ai/openapi/v2.json",
+    "playground": {
+      "display": "interactive",
+      "proxy": true
+    },
+    "examples": {
+      "defaults": "all",
+      "languages": [
+        "bash",
+        "python",
+        "javascript"
+      ],
+      "prefill": true
+    }
+  }
 }

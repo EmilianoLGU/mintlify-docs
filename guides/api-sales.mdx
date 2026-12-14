@@ -9,13 +9,14 @@ keywords:
   - "sales estimates api"
   - "walmart sales"
   - "api"
+openapi: "GET /items/{item_id}/sales"
 ---
 
-```http
-GET /api/v2/items/{item_id}/sales?range=90d
-```
-
 Returns the **Sales** section from the Rivin app: estimated units and revenue for one product variant, day by day, split by the seller who made each sale.
+
+<Warning>
+  Requests sent with **Try it** are real calls and use your workspace's credits.
+</Warning>
 
 ## Credits
 
@@ -25,185 +26,23 @@ Returns the **Sales** section from the Rivin app: estimated units and revenue fo
 | `90d`, `180d`, `1y` | 400 |
 | `3y` | 600 |
 
-Every call is a flat price, charged only when `status` is `ok`. Products with too little volume to estimate are free.
+Every call is a flat price, charged only when `status` is `ok`. Products with too little volume to estimate (`not_enough_reviews`) or with no estimate yet (`not_estimated`) are free, and return `stats: null` and an empty `daily`.
 
-## Request
+## Reading the response
 
-<ParamField path="item_id" type="string" required>
-  Walmart item ID, for example `100824391`.
-</ParamField>
-
-<ParamField query="range" type="string" default="30d">
-  How far back to go: `30d`, `90d`, `180d`, `1y` or `3y`.
-</ParamField>
-
-```bash
-curl "https://rivin.ai/api/v2/items/100824391/sales?range=90d" \
-  -H "Authorization: Bearer $RIVIN_API_KEY"
-```
-
-## Response
-
-<ResponseField name="item_id" type="string">Walmart item ID.</ResponseField>
-<ResponseField name="currency" type="string">Always `USD`.</ResponseField>
-<ResponseField name="range" type="string">The range you asked for.</ResponseField>
-<ResponseField name="status" type="string">
-  - `ok`: estimates are returned. Charged.
-  - `not_enough_reviews`: too little volume to estimate. Free.
-  - `not_estimated`: no estimate is available for this product yet. Free.
-
-  When `status` isn't `ok`, `stats` is `null` and `daily` is empty.
-</ResponseField>
-<ResponseField name="estimated" type="boolean">Always `true`: every unit and revenue figure is an estimate.</ResponseField>
-<ResponseField name="coverage_start" type="string">The first day we have estimates for, as `YYYY-MM-DD`.</ResponseField>
-<ResponseField name="projected_from" type="string | null">The first day that's projected from the recent sales rate rather than estimated from activity. `null` when no day in the range is projected.</ResponseField>
-<ResponseField name="stats" type="object | null">
-  One block for every window up to the range you bought: `last_30d`, `last_90d`, `last_180d`, `last_1y`, `last_3y`. A `1y` call returns the first four.
-
-  <Expandable title="each window">
-    <ResponseField name="units, revenue_cents" type="number, integer">Estimated units and revenue for the window.</ResponseField>
-    <ResponseField name="avg_daily_units, avg_daily_revenue_cents" type="number, integer">Per day, divided by `days_covered`.</ResponseField>
-    <ResponseField name="avg_price_cents" type="integer">Revenue divided by units.</ResponseField>
-    <ResponseField name="days_covered" type="integer">Days in the window that have figures.</ResponseField>
-    <ResponseField name="sellers" type="object[]">One row per seller: `seller` (`id`, `name`, `is_walmart`), `units`, `revenue_cents` and `share` of the window's units. Units are split by how long each seller held the buy box.</ResponseField>
-    <ResponseField name="unattributed" type="object">`units`, `revenue_cents` and `share` sold while no known seller held the buy box.</ResponseField>
-  </Expandable>
-
-  `sellers` plus `unattributed` equal the window total, and their shares add up to 1.
-</ResponseField>
-<ResponseField name="daily" type="array[]">
-  One row per day, oldest first: `[day, units, revenue_cents, price_cents]`.
-
-  - `day` is a `YYYY-MM-DD` date.
-  - `price_cents` is the buy box price behind that day's revenue, or `null` when no price is known.
-  - Days without an estimate are left out, never filled with zeros.
-</ResponseField>
-<ResponseField name="updated.sales_at" type="string">When the estimates were last calculated.</ResponseField>
-
-```json
-{
-  "item_id": "100824391",
-  "currency": "USD",
-  "range": "90d",
-  "status": "ok",
-  "estimated": true,
-  "coverage_start": "2026-09-14",
-  "projected_from": "2026-12-10",
-  "stats": {
-    "last_30d": {
-      "units": 412.6,
-      "revenue_cents": 782190,
-      "avg_daily_units": 13.8,
-      "avg_daily_revenue_cents": 26073,
-      "avg_price_cents": 1896,
-      "days_covered": 30,
-      "sellers": [
-        {
-          "seller": {
-            "id": "101145",
-            "name": "Acme Supply",
-            "is_walmart": false
-          },
-          "units": 301.4,
-          "revenue_cents": 571700,
-          "share": 0.73
-        },
-        {
-          "seller": {
-            "id": "0",
-            "name": "Walmart.com",
-            "is_walmart": true
-          },
-          "units": 92.3,
-          "revenue_cents": 173420,
-          "share": 0.224
-        }
-      ],
-      "unattributed": {
-        "units": 18.9,
-        "revenue_cents": 37070,
-        "share": 0.046
-      }
-    },
-    "last_90d": {
-      "units": 1186.2,
-      "revenue_cents": 2251400,
-      "avg_daily_units": 13.2,
-      "avg_daily_revenue_cents": 25016,
-      "avg_price_cents": 1898,
-      "days_covered": 90,
-      "sellers": [
-        {
-          "seller": {
-            "id": "101145",
-            "name": "Acme Supply",
-            "is_walmart": false
-          },
-          "units": 838.4,
-          "revenue_cents": 1612900,
-          "share": 0.707
-        },
-        {
-          "seller": {
-            "id": "0",
-            "name": "Walmart.com",
-            "is_walmart": true
-          },
-          "units": 296.1,
-          "revenue_cents": 539700,
-          "share": 0.25
-        }
-      ],
-      "unattributed": {
-        "units": 51.7,
-        "revenue_cents": 98800,
-        "share": 0.043
-      }
-    }
-  },
-  "daily": [
-    ["2026-09-14", 13.2, 25040, 1897],
-    ["2026-09-15", 15.8, 29970, 1897],
-    ["2026-09-16", 12.4, 23520, 1897]
-  ],
-  "updated": {
-    "sales_at": "2026-12-13T08:02:00Z"
-  }
-}
-```
-
-Example values are made up.
+- **`stats`** has one block for every window up to the range you asked for. A `1y` call returns `last_30d`, `last_90d`, `last_180d` and `last_1y`.
+- In each window, `sellers` plus `unattributed` equal the window total, and their shares add up to 1. Units are split by how long each seller held the buy box.
+- Averages per day are divided by `days_covered`, the days in the window that have figures.
+- **`daily`** has one row per day, oldest first: `[day, units, revenue_cents, price_cents]`. `price_cents` is the buy box price behind that day's revenue, or `null` when no price is known. Days without an estimate are left out, never filled with zeros.
+- **`projected_from`** is the first day projected from the recent sales rate rather than estimated from activity. `null` when no day in the range is projected.
 
 ## Days and times
 
 - **Days are US Central time** (America/Chicago), midnight to midnight, the same days the Rivin app's sales chart shows.
 - **Every other time is UTC.** A buy box change at 9:00 pm Central on Dec 12 shows in [buy box history](/guides/api-buybox) as `2026-12-13T03:00:00Z` and counts toward the `2026-12-12` sales row.
 
-## Waiting for data
-
-When we have no estimate for a product yet, we start pulling its data and answer `202`:
-
-```json
-{
-  "error": {
-    "code": "DATA_PENDING",
-    "message": "We're pulling this product's data. Retry in a few minutes.",
-    "retry_after_seconds": 180
-  }
-}
-```
-
-Retry the same call after `retry_after_seconds` (also in the `Retry-After` header). The `202` is free. You're charged the normal price once estimates come back. If we still can't estimate it, you get `status: not_estimated`, free.
-
 ## Good to know
 
 - Units are decimals. Round them when you display them.
 - Estimates cover one product variant. Other variants of the same product have their own estimates.
-
-## Errors
-
-| Status | Code | Credits |
-| --- | --- | --- |
-| 202 | `DATA_PENDING` | Free |
-| 400 | `INVALID_ITEM_ID`, `INVALID_RANGE` | Free |
-| 402 | `NOT_ENOUGH_CREDITS` | Free |
+- When we have no estimate for a product yet, you get `202` with `DATA_PENDING` and `retry_after_seconds: 180` while we pull its data. The `202` is free. See [waiting for data](/guides/api#waiting-for-data).
