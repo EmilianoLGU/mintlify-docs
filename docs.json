@@ -34,7 +34,8 @@
             "pages": [
               "guides/api",
               "guides/api-items",
-              "guides/api-buybox"
+              "guides/api-buybox",
+              "guides/api-sales"
             ]
           }
         ]

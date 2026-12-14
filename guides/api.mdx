@@ -21,8 +21,9 @@ keywords:
 | --- | --- | --- |
 | [`GET /items/{item_id}`](/guides/api-items) | One product: codes, category, buy box, offers, rating, package size, fees and profit | 3 |
 | [`GET /items/{item_id}/buybox`](/guides/api-buybox) | Buy box price and holder over time, with stats for every window | 50 / 100 / 150 |
+| [`GET /items/{item_id}/sales`](/guides/api-sales) | Estimated units and revenue by day, split by seller | 200 / 400 / 600 |
 
-**More endpoints are coming soon:** sales estimates, offers, variants, reviews, barcode lookups, Bulk scans, Oversight monitoring with webhooks, and Discovery search.
+**More endpoints are coming soon:** offers, variants, reviews, barcode lookups, Bulk scans, Oversight monitoring with webhooks, and Discovery search.
 
 ## Access
 
@@ -42,6 +43,7 @@ keywords:
 - **Money** is an integer in cents: `1897` is \$18.97.
 - **Times in objects** are ISO 8601 UTC: `2026-12-13T09:41:00Z`.
 - **Times inside time series** are Unix milliseconds: `1797099600000`.
+- **Sales days** are US Central calendar days (America/Chicago), written `YYYY-MM-DD`.
 - **Units are in the field name:** `*_cents`, `*_in`, `*_lb`.
 - **Shares** are decimals from 0 to 1: `0.73` is 73%.
 - **Every field is always present.** A value we don't have is `null`, never left out.
