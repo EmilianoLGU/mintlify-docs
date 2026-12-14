@@ -1,0 +1,161 @@
+---
+title: "Get a product"
+sidebarTitle: "GET /items/{item_id}"
+description: "One Walmart product: codes, category, buy box, offers, rating, package size, fees and profit."
+keywords: ["items", "product", "walmart item id", "fees", "profit", "api"]
+tag: "SOON"
+---
+
+<Warning>
+**Coming soon.** This endpoint is not live yet. Contact your Rivin account manager for early access.
+</Warning>
+
+```http
+GET /api/v2/items/{item_id}
+```
+
+**3 credits per call**, whether or not the product is found. Malformed item IDs are free.
+
+Returns the product header from the Rivin app: codes, category, buy box, offers, rating, package size, plus the fees and profit from the profit calculator. Estimated units and revenue are not included.
+
+## Request
+
+<ParamField path="item_id" type="string" required>
+  Walmart item ID, for example `100824391`.
+</ParamField>
+
+<ParamField query="cost_cents" type="integer">
+  Your cost per unit, in cents. Adds the `profit` block.
+</ParamField>
+
+<ParamField query="price_cents" type="integer">
+  Work out fees and profit at this selling price instead of the current buy box price.
+</ParamField>
+
+```bash
+curl "$RIVIN_API_BASE/api/v2/items/100824391?cost_cents=850" \
+  -H "Authorization: Bearer $RIVIN_API_KEY"
+```
+
+## Response
+
+<ResponseField name="item_id" type="string">Walmart item ID.</ResponseField>
+<ResponseField name="product_group_id" type="string">The variant group this listing belongs to.</ResponseField>
+<ResponseField name="upc, gtin, ean" type="string | null">Product codes, leading zeros kept.</ResponseField>
+<ResponseField name="url" type="string">The walmart.com product page.</ResponseField>
+<ResponseField name="brand, title" type="string">Brand and listing title.</ResponseField>
+<ResponseField name="category_id" type="string">The listing's most specific category.</ResponseField>
+<ResponseField name="category_path" type="object[]">Every category from the top level down, each with `id` and `name`.</ResponseField>
+<ResponseField name="variant_attributes" type="object">This listing's own attributes, such as scent or count.</ResponseField>
+<ResponseField name="variants_count" type="integer">Listings in the variant group.</ResponseField>
+<ResponseField name="pack_size" type="integer | null">Units in the listing, for example 4 for a 4-pack.</ResponseField>
+<ResponseField name="buybox" type="object | null">
+  The current buy box: `price_cents`, `price_type` (`regular`, `rollback` or `clearance`), `in_stock`, `seller` (`id`, `name`, `is_walmart`) and `fulfillment` (`wfs`, `seller` or `walmart`). `null` when nobody holds it.
+</ResponseField>
+<ResponseField name="offers_count" type="integer">Sellers offering the listing.</ResponseField>
+<ResponseField name="rating, reviews_count" type="number, integer">Star rating and review count for the variant group.</ResponseField>
+<ResponseField name="package" type="object">
+  Shipping package: `weight_lb`, `length_in`, `width_in`, `height_in`, and `source`: `listing` when the size comes from the Walmart listing, `estimated` otherwise.
+</ResponseField>
+<ResponseField name="fees" type="object">
+  Walmart fees at the current buy box price, or at `price_cents` if you sent one: `price_cents`, `referral_pct`, `referral_cents`, `wfs_cents`, `total_cents` and `size_class`.
+</ResponseField>
+<ResponseField name="profit" type="object">
+  Only when you send `cost_cents`: `cost_cents`, `profit_cents`, `roi` and `margin`.
+</ResponseField>
+<ResponseField name="image_url, images" type="string, string[]">Main image and every product image.</ResponseField>
+<ResponseField name="description, long_description" type="string | null">Product description and details, such as ingredients and directions. Always included.</ResponseField>
+<ResponseField name="updated_at" type="string">When this product's data was last checked.</ResponseField>
+
+```json
+{
+  "item_id": "100824391",
+  "product_group_id": "grp_5k1",
+  "upc": "079400271484",
+  "gtin": "00079400271484",
+  "ean": "0079400271484",
+  "url": "https://www.walmart.com/ip/100824391",
+  "brand": "AXE",
+  "title": "AXE Body Spray, Phoenix, 4 Pack",
+  "category_id": "1085666_1007040_4204474",
+  "category_path": [
+    {
+      "id": "1085666",
+      "name": "Beauty"
+    },
+    {
+      "id": "1085666_1007040",
+      "name": "Men's Grooming"
+    },
+    {
+      "id": "1085666_1007040_4204474",
+      "name": "Deodorant"
+    }
+  ],
+  "variant_attributes": {
+    "scent": "Phoenix",
+    "count": "4 Pack"
+  },
+  "variants_count": 3,
+  "pack_size": 4,
+  "buybox": {
+    "price_cents": 1897,
+    "price_type": "rollback",
+    "in_stock": true,
+    "seller": {
+      "id": "101145",
+      "name": "Acme Supply",
+      "is_walmart": false
+    },
+    "fulfillment": "wfs"
+  },
+  "offers_count": 6,
+  "rating": 4.7,
+  "reviews_count": 2384,
+  "package": {
+    "weight_lb": 1.25,
+    "length_in": 7.5,
+    "width_in": 5.5,
+    "height_in": 5,
+    "source": "estimated"
+  },
+  "fees": {
+    "price_cents": 1897,
+    "referral_pct": 15,
+    "referral_cents": 285,
+    "wfs_cents": 425,
+    "total_cents": 710,
+    "size_class": "standard"
+  },
+  "profit": {
+    "cost_cents": 850,
+    "profit_cents": 337,
+    "roi": 0.396,
+    "margin": 0.178
+  },
+  "image_url": "https://i5.walmartimages.com/example-1.jpeg",
+  "images": [
+    "https://i5.walmartimages.com/example-1.jpeg",
+    "https://i5.walmartimages.com/example-2.jpeg"
+  ],
+  "description": "Smell irresistible all day with AXE Phoenix body spray.",
+  "long_description": "Directions: Shake well. Hold 6 inches from body and spray.",
+  "updated_at": "2026-12-13T09:41:00Z"
+}
+```
+
+Example values are made up.
+
+## Good to know
+
+- `referral_pct` is a percent: `15` is 15%. `roi` and `margin` are decimals: `0.396` is 39.6%.
+- If we need to refresh the product before answering, you get `202` with a job to poll. You're charged once, when the data is ready.
+- To look up a UPC, GTIN or EAN instead of an item ID, use barcode lookups (coming soon).
+
+## Errors
+
+| Status | Code | Credits |
+| --- | --- | --- |
+| 400 | `INVALID_ITEM_ID` | Free |
+| 402 | `NOT_ENOUGH_CREDITS` | Free |
+| 404 | `NOT_FOUND` | 3 |

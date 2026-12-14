@@ -1,0 +1,214 @@
+---
+title: "Buy box history"
+sidebarTitle: "GET /items/{item_id}/buybox"
+description: "Buy box price and holder over time for one Walmart product, with stats for every window."
+keywords: ["buy box", "price history", "buybox api", "seller rotation", "api"]
+tag: "SOON"
+---
+
+<Warning>
+**Coming soon.** This endpoint is not live yet. Contact your Rivin account manager for early access.
+</Warning>
+
+```http
+GET /api/v2/items/{item_id}/buybox?range=90d
+```
+
+Returns the **Price History** and **Buy Box Rotation** sections from the Rivin app: who held the buy box, at what price, and for how long.
+
+## Credits
+
+| Range | Credits |
+| --- | --- |
+| `30d` | 50 |
+| `90d`, `180d`, `1y` | 100 |
+| `3y` | 150 |
+
+Every call is a flat price. A product with no price recorded in the range (`status: no_data`) is free.
+
+## Request
+
+<ParamField path="item_id" type="string" required>
+  Walmart item ID, for example `100824391`.
+</ParamField>
+
+<ParamField query="range" type="string" default="30d">
+  How far back to go: `30d`, `90d`, `180d`, `1y` or `3y`.
+</ParamField>
+
+```bash
+curl "$RIVIN_API_BASE/api/v2/items/100824391/buybox?range=90d" \
+  -H "Authorization: Bearer $RIVIN_API_KEY"
+```
+
+## Response
+
+<ResponseField name="item_id" type="string">Walmart item ID.</ResponseField>
+<ResponseField name="currency" type="string">Always `USD`.</ResponseField>
+<ResponseField name="range" type="string">The range you asked for.</ResponseField>
+<ResponseField name="status" type="string">`ok`, or `no_data` when no price was recorded in the range. `no_data` is free and returns an empty timeline.</ResponseField>
+<ResponseField name="coverage_start" type="string">The first day we have buy box data for this product.</ResponseField>
+<ResponseField name="stats" type="object">
+  Summaries, so you don't have to work them out from the timeline.
+
+  <Expandable title="stats">
+    <ResponseField name="current" type="object">
+      `price_cents`, `seller_id` and `since`. Price is `-1` and seller is `null` when nobody holds the buy box.
+    </ResponseField>
+    <ResponseField name="last_30d, last_90d, last_180d, last_1y, last_3y" type="object">
+      One block for every window up to the range you bought. A `1y` call returns `last_30d`, `last_90d`, `last_180d` and `last_1y`. Each has:
+
+      - `min_cents`, `min_at`, `max_cents`, `max_at`: lowest and highest buy box price, and when.
+      - `avg_cents`: average buy box price.
+      - `price_changes`: how many times the buy box price changed.
+      - `buybox_changes`: how many times the holder changed.
+      - `rotation[]`: one row per seller who held the buy box: `seller` (`id`, `name`, `is_walmart`), `share` of the time, `avg_price_cents` while holding it, `fulfillment` (`wfs`, `seller` or `walmart`, whichever they used most), `holds` (times they won it) and `last_held_at`.
+      - `nobody_share`: share of the time nobody held the buy box.
+      - `unknown_share`: share of the time we know the price but not the seller.
+
+      The `rotation` shares plus `nobody_share` and `unknown_share` add up to 1.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+<ResponseField name="sellers" type="object">Seller names, keyed by seller ID, for the IDs in `timeline` and `stats.current`. Each has `name` and `is_walmart`.</ResponseField>
+<ResponseField name="timeline" type="array[]">
+  Every buy box change, oldest first. Each row is `[time, price_cents, seller_id]` and stays true until the next row.
+
+  - `[t, -1, null]`: nobody held the buy box from this time.
+  - `[t, -2, null]`: we have no data from this time.
+  - Seller `"unknown"`: we know the price but not the seller. It never appears in `sellers`.
+
+  Skip `-1` and `-2` when you chart or average prices.
+</ResponseField>
+<ResponseField name="updated.price_at" type="string">When the buy box was last checked.</ResponseField>
+
+```json
+{
+  "item_id": "100824391",
+  "currency": "USD",
+  "range": "90d",
+  "status": "ok",
+  "coverage_start": "2026-09-14",
+  "stats": {
+    "current": {
+      "price_cents": 1897,
+      "seller_id": "101145",
+      "since": "2026-12-12T18:20:00Z"
+    },
+    "last_30d": {
+      "min_cents": 1799,
+      "min_at": "2026-11-28T14:00:00Z",
+      "max_cents": 1997,
+      "max_at": "2026-11-16T09:30:00Z",
+      "avg_cents": 1874,
+      "price_changes": 5,
+      "buybox_changes": 4,
+      "rotation": [
+        {
+          "seller": {
+            "id": "101145",
+            "name": "Acme Supply",
+            "is_walmart": false
+          },
+          "share": 0.73,
+          "avg_price_cents": 1881,
+          "fulfillment": "wfs",
+          "holds": 1,
+          "last_held_at": "2026-12-13T09:41:00Z"
+        },
+        {
+          "seller": {
+            "id": "0",
+            "name": "Walmart.com",
+            "is_walmart": true
+          },
+          "share": 0.24,
+          "avg_price_cents": 1838,
+          "fulfillment": "walmart",
+          "holds": 2,
+          "last_held_at": "2026-12-12T18:20:00Z"
+        }
+      ],
+      "nobody_share": 0.02,
+      "unknown_share": 0.01
+    },
+    "last_90d": {
+      "min_cents": 1749,
+      "min_at": "2026-10-03T11:10:00Z",
+      "max_cents": 2049,
+      "max_at": "2026-09-20T08:00:00Z",
+      "avg_cents": 1891,
+      "price_changes": 8,
+      "buybox_changes": 6,
+      "rotation": [
+        {
+          "seller": {
+            "id": "101145",
+            "name": "Acme Supply",
+            "is_walmart": false
+          },
+          "share": 0.71,
+          "avg_price_cents": 1924,
+          "fulfillment": "wfs",
+          "holds": 3,
+          "last_held_at": "2026-12-13T09:41:00Z"
+        },
+        {
+          "seller": {
+            "id": "0",
+            "name": "Walmart.com",
+            "is_walmart": true
+          },
+          "share": 0.25,
+          "avg_price_cents": 1801,
+          "fulfillment": "walmart",
+          "holds": 3,
+          "last_held_at": "2026-12-12T18:20:00Z"
+        }
+      ],
+      "nobody_share": 0.03,
+      "unknown_share": 0.01
+    }
+  },
+  "sellers": {
+    "101145": {
+      "name": "Acme Supply",
+      "is_walmart": false
+    },
+    "0": {
+      "name": "Walmart.com",
+      "is_walmart": true
+    }
+  },
+  "timeline": [
+    [1789344000000, 1949, "101145"],
+    [1789891200000, 2049, "101145"],
+    [1791025800000, 1749, "0"],
+    [1791590400000, 1899, "101145"],
+    [1794821400000, 1997, "101145"],
+    [1795874400000, 1799, "0"],
+    [1796354100000, -1, null],
+    [1796428800000, 1869, "0"],
+    [1797099600000, 1897, "101145"]
+  ],
+  "updated": {
+    "price_at": "2026-12-13T09:41:00Z"
+  }
+}
+```
+
+Example values are made up.
+
+## Good to know
+
+- Averages are weighted by time: a price held for 10 days counts 10 times as much as one held for a day. Time with no buy box holder and time with no data are left out.
+- Times in `timeline` are Unix milliseconds. Every other time is ISO 8601 UTC.
+- This endpoint always answers straight away from stored history.
+
+## Errors
+
+| Status | Code | Credits |
+| --- | --- | --- |
+| 400 | `INVALID_ITEM_ID`, `INVALID_RANGE` | Free |
+| 402 | `NOT_ENOUGH_CREDITS` | Free |
+| 404 | `NOT_FOUND` | 3 |

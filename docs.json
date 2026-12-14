@@ -32,7 +32,9 @@
           {
             "group": "Developers",
             "pages": [
-              "guides/api"
+              "guides/api",
+              "guides/api-items",
+              "guides/api-buybox"
             ]
           }
         ]
