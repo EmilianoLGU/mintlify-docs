@@ -27,7 +27,7 @@ Returns the product header from the Rivin app: codes, category, variants, buy bo
 - **`fees`** are worked out at the current buy box price, or at `price_cents` if you send one. `fees` is `null` when there's no price.
 - **`profit`** appears only when you send `cost_cents`.
 - **`package.source`** is `listing` when the size comes from the Walmart listing, `estimated` otherwise.
-- **`rating`** and **`reviews_count`** cover the whole variant group.
+- **`rating`**, **`reviews_count`** and **`stars`** cover the whole variant group. `stars` counts reviews per star rating (`"1"` to `"5"`) and adds up to `reviews_count`; it's `null` when `rating` is.
 - **`variants`** lists every listing in the product group: the one you asked for first (`is_current`), then the rest ordered by their attributes. Each has its `item_id`, `attributes`, `upc` and `pack_size`. For a variant's price, stock, sellers and fees, call this endpoint with its `item_id`; for its units and revenue, use [sales estimates](/guides/api-sales). At most 100 are listed; `variants_count` is the full total. A standalone listing returns one entry.
 - **`buybox`** is `null` when nobody holds the buy box. `buybox.price_type` is `null` for now (coming soon), and `images` holds the main image for now.
 
