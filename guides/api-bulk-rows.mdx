@@ -1,0 +1,52 @@
+---
+title: "Get Bulk scan results"
+sidebarTitle: "GET /bulk/scans/{scan_id}/rows"
+description: "A Bulk scan's results, with the same columns, filters and sort as the app."
+openapi: "GET /bulk/scans/{scan_id}/rows"
+keywords:
+  - "bulk"
+  - "bulk results"
+  - "profit"
+  - "roi"
+  - "api"
+tag: "Coming soon"
+playground: "none"
+---
+
+<Note>
+  **Coming soon.** The Bulk API is in testing. This page shows the formats it uses.
+</Note>
+
+Returns a scan's results: every column of the Bulk results table in the app, with the same filters and sort. Free: it was paid for when the scan started.
+
+## One line per Walmart listing
+
+Like the app, a scan returns **one line per Walmart listing**. A row from your list can match several listings of the same product (sizes, packs), so a list of 500 rows can return more than 500 lines.
+
+- **`row`** is your row number (from 1) and **`input`** is your row as you sent it.
+- **`match_no`** is `0` for the main match, then `1`, `2`… for the other listings.
+- **`pack_multiple`** is listing units ÷ your units. Your cost is multiplied by it, so profit compares like with like.
+
+## Filters, sort and paging
+
+| Parameter | Values |
+| --- | --- |
+| `filter` | `all` (default), `winners`, `matched`, `no_match`, `invalid` |
+| `sort` | `row` (default), `title`, `cost`, `price`, `profit`, `roi`, `margin`, `units`, `revenue`, `sellers`, `reviews`, `confidence` |
+| `dir` | `asc` (default) or `desc` |
+| `limit` | `100` or `250` (default) lines per page |
+| `cursor` | `next_cursor` from the previous page. `null` means the last page. |
+
+```bash
+curl "https://rivin.ai/api/v2/bulk/scans/$SCAN_ID/rows?filter=winners&sort=roi&dir=desc" \
+  -H "Authorization: Bearer $RIVIN_API_KEY"
+```
+
+## Reading the response
+
+- **`result`**: `matched`, `no_match`, `invalid` (with `invalid_reason`), `repeated` (an earlier row had the same code; it shows that row's match) or `error`.
+- **`match_type`**: `barcode`, `item_id` or `ai`. **`confidence`**: `high`, `medium`, `low` or `very_low`. Low and very low matches are never Winners until you confirm them in the app.
+- **`pack`** is set when the listing's pack differs from yours, for example `{ "file": 1, "walmart": 2 }`.
+- **`buybox_seller`**, **`offers_count`**, **`reviews_count`**, **`referral_cents`**, **`wfs_cents`**, **`roi`** and **`margin`** use the same names and units as [product details](/guides/api-items). `roi` and `margin` are decimals: `0.56` is 56%.
+- **`units_30d`** and **`revenue_30d_cents`** are estimates for the last 30 days. **`estimating`** is `true` while they're still being worked out.
+- **`weight_estimated`** is `true` when the WFS fee uses an estimated weight.

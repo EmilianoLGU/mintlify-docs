@@ -1,0 +1,82 @@
+---
+title: "Start a Bulk scan"
+sidebarTitle: "POST /bulk/scans"
+description: "Send a product list and get the same results as a Bulk upload in the app: matches, fees, profit and 30-day sales."
+openapi: "POST /bulk/scans"
+keywords:
+  - "bulk"
+  - "bulk scan"
+  - "upc"
+  - "product list"
+  - "supplier list"
+  - "api"
+tag: "Coming soon"
+playground: "none"
+---
+
+Send your product list as JSON and Rivin runs it exactly like a [Bulk Intelligence](/guides/bulk-intelligence) upload: barcode matching, AI matching on title and brand, the pack check, fees, profit, full details for Winners and estimated units for 30 days. The numbers match the app line for line, and the scan also shows up in your workspace's Bulk list.
+
+<Note>
+  **Coming soon.** The Bulk API is in testing. This page shows the request and response formats it uses, so you can build against it now. Ask your Rivin contact for early access.
+</Note>
+
+## Credits
+
+**6 credits per unique valid code**, found on Walmart or not, held when the scan starts.
+
+- Repeated codes and invalid rows are free.
+- Rows that fail on our side are refunded.
+- Reading the scan and its results is free.
+- If your workspace doesn't have enough credits, you get `402 NOT_ENOUGH_CREDITS` and nothing is created.
+
+## Request
+
+| Field | Required | What it is |
+| --- | --- | --- |
+| `rows` | Yes | 1 to 10,000 products. |
+| `rows[].code` | Yes | UPC, EAN, GTIN-14 or Walmart item ID. **Send it as text** so leading zeros survive. |
+| `rows[].cost_cents` | No | Your unit cost, in cents. Needed for profit, ROI and margin. |
+| `rows[].title`, `rows[].brand` | No | Your product title and brand. They turn on AI matching and the pack check. |
+| Any other field | No | Returned untouched in each result row's `input`, so you can match results back to your own records. |
+| `name` | No | Label shown in the Bulk list in the app. Default "API scan". |
+| `thresholds` | No | The Winners rules, the same as in the app (below). |
+
+```bash
+curl -X POST "https://rivin.ai/api/v2/bulk/scans" \
+  -H "Authorization: Bearer $RIVIN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "DRYBAR 12-14",
+    "thresholds": { "roi_min_pct": 15, "profit_min_cents": 300 },
+    "rows": [
+      { "code": "062338010632", "cost_cents": 350, "title": "Air Wick Plug-in Refill", "brand": "Air Wick", "supplier_sku": "AW-1034" },
+      { "code": "852732002285", "cost_cents": 600 }
+    ]
+  }'
+```
+
+### Thresholds
+
+Rows passing every threshold are **Winners**. Winners get full details (all sellers, fresh reviews and sales), as in the app.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `roi_min_pct` | 5 | Minimum ROI, in percent (15 = 15%). |
+| `profit_min_cents` | 100 | Minimum profit per unit, in cents. |
+| `units_min` | none | Minimum estimated units in 30 days. |
+| `sellers_max` | none | Most sellers on the listing. |
+| `hide_walmart` | false | Leave out listings where Walmart.com holds the buy box. |
+
+## How a scan runs
+
+1. **Start:** you get `202` at once with a `scan_id`. Keep it.
+2. **Poll** [`GET /bulk/scans/{scan_id}`](/guides/api-bulk-scan) every 30 to 60 seconds. Matching finishes first; full details and 30-day units fill in after.
+3. **Read** [`GET /bulk/scans/{scan_id}/rows`](/guides/api-bulk-rows) once `status` is `completed`. You can read rows while it runs, but some values are still filling in.
+
+Most scans of a few hundred codes finish within minutes. Large lists take longer.
+
+## Good to know
+
+- Lost a `scan_id`? [`GET /bulk/scans`](/guides/api-bulk-list) lists your recent scans. Check it before sending the same list again, since a new scan is charged again.
+- Lists over 10,000 codes: split them into several scans.
+- You can also open any API scan in the Rivin app under **Bulk Intelligence**.

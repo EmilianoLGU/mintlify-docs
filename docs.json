@@ -36,7 +36,11 @@
               "guides/api-items",
               "guides/api-buybox",
               "guides/api-sales",
-              "guides/api-sellers"
+              "guides/api-sellers",
+              "guides/api-bulk",
+              "guides/api-bulk-scan",
+              "guides/api-bulk-rows",
+              "guides/api-bulk-list"
             ]
           }
         ]

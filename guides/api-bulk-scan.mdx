@@ -1,0 +1,36 @@
+---
+title: "Get a Bulk scan"
+sidebarTitle: "GET /bulk/scans/{scan_id}"
+description: "A Bulk scan's status and progress."
+openapi: "GET /bulk/scans/{scan_id}"
+keywords:
+  - "bulk"
+  - "bulk scan"
+  - "scan status"
+  - "api"
+tag: "Coming soon"
+playground: "none"
+---
+
+<Note>
+  **Coming soon.** The Bulk API is in testing. This page shows the formats it uses.
+</Note>
+
+Returns one scan's status and progress, so you know when its results are complete. Free.
+
+## Status
+
+| `status` | Meaning |
+| --- | --- |
+| `queued` | Waiting to start. |
+| `processing` | Matching, then full details and 30-day units. Rows are readable, but some values are still filling in. |
+| `completed` | Done. Read the [results](/guides/api-bulk-rows). |
+| `failed` | Something went wrong on our side. Credits for unprocessed rows are refunded. |
+
+## Reading the response
+
+- **`matched`** counts your codes found on Walmart. **`listings`** counts the Walmart listings they matched; one code can match several (sizes, packs).
+- **`progress.matching_done`** is codes matched so far; **`progress.details_done`** is listings with full details.
+- **`credits`** is what the scan has cost.
+
+Poll every 30 to 60 seconds. Polling is free, but faster polling doesn't make the scan finish sooner.
