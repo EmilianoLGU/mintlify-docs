@@ -1,0 +1,43 @@
+---
+title: "Get a seller"
+sidebarTitle: "GET /sellers/{seller_id}"
+description: "One Walmart seller: profile, rating and contact details."
+openapi: "GET /sellers/{seller_id}"
+keywords:
+  - "sellers"
+  - "seller profile"
+  - "seller rating"
+  - "walmart seller"
+  - "api"
+---
+
+Returns one Walmart seller: names, storefront link, status, rating and contact details. Units and revenue are not included; use [sales estimates](/guides/api-sales), which split them by seller.
+
+<Warning>
+  Requests sent with **Try it** are real calls and use your workspace's credits.
+</Warning>
+
+## Credits
+
+**250 credits per seller.** These cost 5: a seller ID we can't find (`404 NOT_FOUND`), Walmart.com itself, and a seller whose profile isn't available. `202 DATA_PENDING` and malformed seller IDs are free.
+
+## Seller IDs
+
+Send either ID:
+
+- **The 32-character seller ID**, as returned in `seller.id` by [buy box history](/guides/api-buybox) and [product details](/guides/api-items). Upper or lower case both work.
+- **The number in a walmart.com/seller link**, for example `9011` from `walmart.com/seller/9011`.
+
+## Reading the response
+
+- **`rating`** is the seller's Walmart rating: `average` (out of 5), `count` (number of ratings) and `with_text` (ratings with a written review). It's `null` when we don't have it yet.
+- **`contact`** holds the business email, phone and address the seller lists on Walmart. Fields a seller hides are `null`.
+- **`updated.profile_at`** says when the profile was last refreshed.
+
+## Good to know
+
+- A seller we don't have a profile for yet is fetched during your request, usually within 40 seconds. If it takes longer, you get a free `202` with `DATA_PENDING`: retry after `retry_after_seconds` (usually a minute). See [waiting for data](/guides/api#waiting-for-data).
+- Profiles older than 7 days are refreshed in the background; you get the stored profile straight away.
+- Walmart.com itself returns `is_walmart: true`, with no storefront link.
+- To list every listing a seller sells, use seller listings (coming soon).
+- Seller activity (where a seller holds the buy box, top brands and categories) is coming soon.

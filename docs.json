@@ -35,7 +35,8 @@
               "guides/api",
               "guides/api-items",
               "guides/api-buybox",
-              "guides/api-sales"
+              "guides/api-sales",
+              "guides/api-sellers"
             ]
           }
         ]
