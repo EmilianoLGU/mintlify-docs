@@ -47,7 +47,7 @@ curl -X POST "https://rivin.ai/api/v2/bulk/scans" \
   -H "Content-Type: application/json" \
   -d '{
     "name": "DRYBAR 12-14",
-    "thresholds": { "roi_min_pct": 15, "profit_min_cents": 300 },
+    "thresholds": { "roi_min": 0.15, "profit_min_cents": 300 },
     "rows": [
       { "code": "062338010632", "cost_cents": 350, "title": "Air Wick Plug-in Refill", "brand": "Air Wick", "supplier_sku": "AW-1034" },
       { "code": "852732002285", "cost_cents": 600 }
@@ -59,12 +59,14 @@ curl -X POST "https://rivin.ai/api/v2/bulk/scans" \
 
 Rows passing every threshold are **Winners**. Winners get full details (all sellers, fresh reviews and sales), as in the app.
 
+Each threshold is named after the result field it filters, plus `_min` or `_max`, in the same units. Any of them can be `null` (no limit). Unknown names are rejected with `400`, so a typo never silently drops a rule.
+
 | Field | Default | Meaning |
 | --- | --- | --- |
-| `roi_min_pct` | 5 | Minimum ROI, in percent (15 = 15%). |
-| `profit_min_cents` | 100 | Minimum profit per unit, in cents. |
-| `units_min` | none | Minimum estimated units in 30 days. |
-| `sellers_max` | none | Most sellers on the listing. |
+| `roi_min` | 0.05 | Minimum ROI as a ratio, like each row's `roi` (0.15 = 15%), in whole-percent steps. |
+| `profit_min_cents` | 100 | Minimum profit per unit, in cents (`profit_cents`). |
+| `units_30d_min` | none | Minimum estimated units in 30 days (`units_30d`). |
+| `offers_count_max` | none | Most sellers on the listing (`offers_count`). |
 | `hide_walmart` | false | Leave out listings where Walmart.com holds the buy box. |
 
 ## How a scan runs
