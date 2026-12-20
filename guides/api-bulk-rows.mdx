@@ -31,14 +31,14 @@ Like the app, a scan returns **one result per product variant matched**. A row f
 
 | Parameter | Values |
 | --- | --- |
-| `filter` | `all` (default), `winners`, `matched`, `no_match`, `invalid` |
-| `sort` | `row` (default), `title`, `cost`, `price`, `profit`, `roi`, `margin`, `units`, `revenue`, `sellers`, `reviews`, `confidence` |
+| `filter` | `all` (default), `winners`, or one status: `matched`, `no_match`, `invalid`, `error`, `repeated`. The status filters leave out repeated codes; `repeated` returns only them. |
+| `sort` | `row` (default), `title`, `cost_cents`, `price_cents`, `profit_cents`, `roi`, `margin`, `units_30d`, `revenue_30d_cents`, `offers_count`, `reviews_count`, `confidence`. Each is named after the field it sorts by, like the [thresholds](/guides/api-bulk#thresholds). |
 | `dir` | `asc` (default) or `desc` |
-| `limit` | `100` or `250` (default) results per page |
+| `limit` | `1` to `250` results per page (default `250`) |
 | `cursor` | `next_cursor` from the previous page. `null` means the last page. |
 
 ```bash
-curl "https://rivin.ai/api/v2/bulk/scans/$SCAN_ID/results?filter=winners&sort=roi&dir=desc" \
+curl "https://rivin.ai/api/v2/bulk/scans/$SCAN_ID/results?filter=winners&sort=profit_cents&dir=desc" \
   -H "Authorization: Bearer $RIVIN_API_KEY"
 ```
 
@@ -46,11 +46,11 @@ curl "https://rivin.ai/api/v2/bulk/scans/$SCAN_ID/results?filter=winners&sort=ro
 
 Each result is grouped the same way as [product details](/guides/api-items), with the same names and units. A group is `null` when there's nothing in it.
 
-- **`status`**: `matched`, `no_match`, `invalid` (with `invalid_reason`), `repeated` (an earlier row had the same code; it shows that row's match) or `error`.
+- **`status`**: `matched`, `no_match`, `invalid` (with `invalid_reason`), `repeated` (an earlier row had the same code; it shows that row's match) or `error` (we couldn't check it; refunded).
+- **`match`**: `{ type, confidence }`. `type` is `barcode`, `item_id` or `ai`; `confidence` is `high`, `medium`, `low` or `very_low`. Low and very low matches are never Winners until you confirm them in the app.
 - **`buybox`**: `{ price_cents, seller: { id, name, is_walmart } }`.
 - **`fees`**: `{ referral_cents, wfs_cents, total_cents, weight_source }`. `weight_source` is `listing` or `estimated`, like `package.source` in product details.
 - **`profit`**: `{ cost_cents, profit_cents, roi, margin }`. `roi` and `margin` are decimals: `0.56` is 56%. `cost_cents` is your cost × `pack_multiple`.
-- **`sales_30d`**: `{ units, revenue_cents }`, estimates for the last 30 days. **`estimating`** is `true` while they're still being worked out.
-- **`match`**: `{ type, confidence }`. `type` is `barcode`, `item_id` or `ai`; `confidence` is `high`, `medium`, `low` or `very_low`. Low and very low matches are never Winners until you confirm them in the app.
-- **`pack`** is set when the variant's pack differs from yours, for example `{ "file": 1, "walmart": 2 }`.
+- **`sales_30d`**: `{ status, units, revenue_cents }`, estimates for the last 30 days. `status` is `pending` while they're still being worked out, `ok` once they're set, or `not_estimated` when there's no estimate for that variant.
+- **`pack_check`** is set when the variant's pack differs from yours, for example `{ "file_pack_size": 1, "walmart_pack_size": 2, "status": "pending" }`. `status` is `pending` (not answered yet; never a Winner until you answer it in the app), `same` (you confirmed it's the same pack) or `multiplied` (priced as the Walmart pack).
 - **`results_count`** is the number of results matching your filter, across all pages.
