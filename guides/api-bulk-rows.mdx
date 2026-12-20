@@ -25,13 +25,13 @@ Like the app, a scan returns **one result per product variant matched**. A row f
 
 - **`row`** is your row number (from 1) and **`input`** is your row as you sent it.
 - **`match_no`** is `0` for the main match, then `1`, `2`… for the other variants.
-- **`pack_multiple`** is the variant's units ÷ your units. Your cost is multiplied by it, so profit compares like with like.
+- **`pack_multiple`** is the variant's units ÷ your units. Profit uses your cost × `pack_multiple`, so it compares like with like.
 
 ## Filters, sort and paging
 
 | Parameter | Values |
 | --- | --- |
-| `filter` | `all` (default), `winners`, or one status: `matched`, `no_match`, `invalid`, `error`, `repeated`. The status filters leave out repeated codes; `repeated` returns only them. |
+| `filter` | `all` (default), `winners`, or one status: `matched`, `no_match`, `invalid`, `error`, `repeated`. `winners` and the status filters leave out repeated codes, so `winners` matches the scan's `winners_count`; `repeated` returns only them. |
 | `sort` | `row` (default), `title`, `cost_cents`, `price_cents`, `profit_cents`, `roi`, `margin`, `units_30d`, `revenue_30d_cents`, `offers_count`, `reviews_count`, `confidence`. Each is named after the field it sorts by, like the [thresholds](/guides/api-bulk#thresholds). |
 | `dir` | `asc` (default) or `desc` |
 | `limit` | `1` to `250` results per page (default `250`) |
@@ -52,7 +52,7 @@ Each result is grouped the same way as [product details](/guides/api-items), wit
 - **`match`**: `{ type, confidence }`. `type` is `barcode`, `item_id` or `ai`; `confidence` is `high`, `medium`, `low` or `very_low`. Low and very low matches are never Winners until you confirm them in the app.
 - **`buybox`**: `{ price_cents, seller: { id, name, is_walmart } }`.
 - **`fees`**: `{ referral_cents, wfs_cents, total_cents, weight_source }`. `weight_source` is `listing` or `estimated`, like `package.source` in product details.
-- **`profit`**: `{ cost_cents, profit_cents, roi, margin }`. `roi` and `margin` are decimals: `0.56` is 56%. `cost_cents` is your cost × `pack_multiple`.
+- **`profit`**: `{ cost_cents, profit_cents, roi, margin }`. `roi` and `margin` are decimals: `0.56` is 56%. `cost_cents` is your cost per unit as you sent it; `profit_cents`, `roi` and `margin` use it × `pack_multiple`.
 - **`sales_30d`**: `{ status, units, revenue_cents }`, estimates for the last 30 days. `status` is `pending` while they're still being worked out, `ok` once they're set, or `not_estimated` when there's no estimate for that variant.
 - **`pack_check`** is set when the variant's pack differs from yours, for example `{ "file_pack_size": 1, "walmart_pack_size": 2, "status": "pending" }`. `status` is `pending` (not answered yet; never a Winner until you answer it in the app), `same` (you confirmed it's the same pack) or `multiplied` (priced as the Walmart pack).
 - **`results_count`** is the number of results matching your filter, across all pages.
