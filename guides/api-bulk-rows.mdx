@@ -1,8 +1,8 @@
 ---
 title: "Get Bulk scan results"
-sidebarTitle: "GET /bulk/scans/{scan_id}/rows"
+sidebarTitle: "GET /bulk/scans/{scan_id}/results"
 description: "A Bulk scan's results, with the same columns, filters and sort as the app."
-openapi: "GET /bulk/scans/{scan_id}/rows"
+openapi: "GET /bulk/scans/{scan_id}/results"
 keywords:
   - "bulk"
   - "bulk results"
@@ -19,13 +19,13 @@ playground: "none"
 
 Returns a scan's results: every column of the Bulk results table in the app, with the same filters and sort. Free: it was paid for when the scan started.
 
-## One line per Walmart listing
+## One result per match
 
-Like the app, a scan returns **one line per Walmart listing**. A row from your list can match several listings of the same product (sizes, packs), so a list of 500 rows can return more than 500 lines.
+Like the app, a scan returns **one result per product variant matched**. A row from your list can match several variants of the same product (sizes, packs), so a list of 500 rows can return more than 500 results. Rows with no match, an invalid code or a repeated code get one result each.
 
 - **`row`** is your row number (from 1) and **`input`** is your row as you sent it.
-- **`match_no`** is `0` for the main match, then `1`, `2`… for the other listings.
-- **`pack_multiple`** is listing units ÷ your units. Your cost is multiplied by it, so profit compares like with like.
+- **`match_no`** is `0` for the main match, then `1`, `2`… for the other variants.
+- **`pack_multiple`** is the variant's units ÷ your units. Your cost is multiplied by it, so profit compares like with like.
 
 ## Filters, sort and paging
 
@@ -34,17 +34,17 @@ Like the app, a scan returns **one line per Walmart listing**. A row from your l
 | `filter` | `all` (default), `winners`, `matched`, `no_match`, `invalid` |
 | `sort` | `row` (default), `title`, `cost`, `price`, `profit`, `roi`, `margin`, `units`, `revenue`, `sellers`, `reviews`, `confidence` |
 | `dir` | `asc` (default) or `desc` |
-| `limit` | `100` or `250` (default) lines per page |
+| `limit` | `100` or `250` (default) results per page |
 | `cursor` | `next_cursor` from the previous page. `null` means the last page. |
 
 ```bash
-curl "https://rivin.ai/api/v2/bulk/scans/$SCAN_ID/rows?filter=winners&sort=roi&dir=desc" \
+curl "https://rivin.ai/api/v2/bulk/scans/$SCAN_ID/results?filter=winners&sort=roi&dir=desc" \
   -H "Authorization: Bearer $RIVIN_API_KEY"
 ```
 
 ## Reading the response
 
-Each line is grouped the same way as [product details](/guides/api-items), with the same names and units. A group is `null` when there's nothing in it.
+Each result is grouped the same way as [product details](/guides/api-items), with the same names and units. A group is `null` when there's nothing in it.
 
 - **`status`**: `matched`, `no_match`, `invalid` (with `invalid_reason`), `repeated` (an earlier row had the same code; it shows that row's match) or `error`.
 - **`buybox`**: `{ price_cents, seller: { id, name, is_walmart } }`.
@@ -52,5 +52,5 @@ Each line is grouped the same way as [product details](/guides/api-items), with 
 - **`profit`**: `{ cost_cents, profit_cents, roi, margin }`. `roi` and `margin` are decimals: `0.56` is 56%. `cost_cents` is your cost × `pack_multiple`.
 - **`sales_30d`**: `{ units, revenue_cents }`, estimates for the last 30 days. **`estimating`** is `true` while they're still being worked out.
 - **`match`**: `{ type, confidence }`. `type` is `barcode`, `item_id` or `ai`; `confidence` is `high`, `medium`, `low` or `very_low`. Low and very low matches are never Winners until you confirm them in the app.
-- **`pack`** is set when the listing's pack differs from yours, for example `{ "file": 1, "walmart": 2 }`.
-- **`total_count`** is the number of lines matching your filter.
+- **`pack`** is set when the variant's pack differs from yours, for example `{ "file": 1, "walmart": 2 }`.
+- **`results_count`** is the number of results matching your filter, across all pages.
