@@ -44,6 +44,8 @@ curl "https://rivin.ai/api/v2/bulk/scans/$SCAN_ID/results?filter=winners&sort=pr
 
 ## Reading the response
 
+The example response shows a scan of five products: a Winner (row 1), a product that loses money with Walmart.com holding the buy box (row 2), an AI match whose pack size still needs your answer and whose sales are still being worked out (row 3), a code with no match on Walmart (row 4) and an invalid code (row 5).
+
 Each result is grouped the same way as [product details](/guides/api-items), with the same names and units. A group is `null` when there's nothing in it.
 
 - **`status`**: `matched`, `no_match`, `invalid` (with `invalid_reason`), `repeated` (an earlier row had the same code; it shows that row's match) or `error` (we couldn't check it; refunded).
