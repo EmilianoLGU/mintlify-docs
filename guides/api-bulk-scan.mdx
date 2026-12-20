@@ -29,9 +29,10 @@ Returns one scan's status and progress, so you know when its results are complet
 
 ## Reading the response
 
-- **`progress.percent`** is one number for a progress bar: `0` while queued, `100` only once the scan is completed.
-- **`matched_count`** counts your codes found on Walmart. **`listings_count`** counts the Walmart listings they matched; one code can match several (sizes, packs). **`winners_count`** counts rows passing your thresholds.
+- **`progress.done_pct`** is one number for a progress bar, 0 to 100: `0` while queued, `100` only once the scan is completed.
+- **`matched_count`** counts your codes found on Walmart. **`matches_count`** counts the product variants they matched; one code can match several (sizes, packs), each its own line in the [results](/guides/api-bulk-rows). **`winners_count`** counts rows passing your thresholds.
 - **`repeated_count`** and **`invalid_count`** are the free rows: codes you sent more than once, and rows without a valid code.
+- **`error_count`** counts rows the scan couldn't check. Their credits are refunded.
 - **`progress.codes_done`** is codes matched or found to have no match; **`progress.details_done`** is product variants with full details, out of **`progress.details_queued`**.
 - **`credits_used`** is what the scan has cost. **`source`** is `api` or `app` (uploaded in the Rivin app).
 - **`completed_at`** is when the scan finished, `null` while it runs.
