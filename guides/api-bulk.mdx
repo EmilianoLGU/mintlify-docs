@@ -74,10 +74,28 @@ Each threshold is named after the result field it filters, plus `_min` or `_max`
 ## How a scan runs
 
 1. **Start:** you get `202` at once with a `scan_id`. Keep it.
-2. **Poll** [`GET /bulk/scans/{scan_id}`](/guides/api-bulk-scan) every 30 to 60 seconds. Matching finishes first; full details and 30-day units fill in after.
+2. **Wait:** get a [`bulk.scan.completed` webhook](#get-notified-when-a-scan-finishes), or poll [`GET /bulk/scans/{scan_id}`](/guides/api-bulk-scan) at the pace its `Retry-After` header gives (30 seconds). Matching finishes first; full details and 30-day units fill in after.
 3. **Read** [`GET /bulk/scans/{scan_id}/rows`](/guides/api-bulk-rows) once `status` is `completed`. You can read rows while it runs, but some values are still filling in.
 
 Most scans of a few hundred codes finish within minutes. Large lists take longer.
+
+## Get notified when a scan finishes
+
+In the Rivin app, open **Webhooks**, add an endpoint (HTTPS) and tick **`bulk.scan.completed`** under **Bulk scans**. Every scan in the workspace that finishes, from the API or the app, is then sent there:
+
+```json
+{
+  "id": "evt_bsc_0392260bd6e243dcb20e749441d0ae53",
+  "type": "bulk.scan.completed",
+  "occurred_at": "2026-12-16T07:24:12Z",
+  "scan": { "scan_id": "0392260b-d6e2-43dc-b20e-749441d0ae53", "status": "completed", "winners_count": 2, "…": "the full scan object" }
+}
+```
+
+- `scan` is the same object [`GET /bulk/scans/{scan_id}`](/guides/api-bulk-scan) returns. Read the results from [`/rows`](/guides/api-bulk-rows); rows aren't in the webhook.
+- Each request is signed: the `Rivin-Signature` header is `t=<unix time>,v1=<signature>`, where the signature is the HMAC-SHA256 of `<t>.<raw body>` with your endpoint's signing secret, in hex. Check it before trusting the body.
+- Answer with any `2xx`. Other answers are retried after 1 minute, 5 minutes, 30 minutes, 2 hours and 12 hours, with the same `id`, so ignore an `id` you've already handled.
+- Endpoints set to all Oversight events don't receive scans; tick `bulk.scan.completed` to get them.
 
 ## Safe retries
 
