@@ -37,7 +37,7 @@ Send either ID:
 ## Good to know
 
 - A seller we don't have a profile for yet is fetched during your request, usually within 40 seconds. If it takes longer, you get a free `202` with `DATA_PENDING`: retry after `retry_after_seconds` (usually a minute). See [waiting for data](/guides/api#waiting-for-data).
-- Profiles older than 30 days are fetched again during your request. If that takes longer than about 40 seconds, you get the older profile and it updates in the background.
+- Profiles older than 7 days are served at once and refreshed in the background for the next call. Profiles older than 30 days are fetched again during your request. If that takes longer than about 40 seconds, you get the older profile and it updates in the background.
 - Walmart.com itself returns `is_walmart: true`, with no storefront link.
 - To list every listing a seller sells, use seller listings (coming soon).
 - Seller activity (where a seller holds the buy box, top brands and categories) is coming soon.
