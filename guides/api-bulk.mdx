@@ -40,6 +40,7 @@ Send your product list as JSON and Rivin runs it exactly like a [Bulk Intelligen
 | Any other field | No | Returned untouched in each result row's `input`, so you can match results back to your own records. |
 | `name` | No | Label shown in the Bulk list in the app. Default "API scan". |
 | `thresholds` | No | The Winners rules, the same as in the app (below). |
+| `Idempotency-Key` header | No | Any unique value you choose (up to 255 characters). See [Safe retries](#safe-retries). |
 
 ```bash
 curl -X POST "https://rivin.ai/api/v2/bulk/scans" \
@@ -63,9 +64,9 @@ Each threshold is named after the result field it filters, plus `_min` or `_max`
 
 | Field | Default | Meaning |
 | --- | --- | --- |
-| `roi_min` | 0.05 | Minimum ROI as a ratio, like each row's `roi` (0.15 = 15%), in whole-percent steps. |
-| `profit_min_cents` | 100 | Minimum profit per unit, in cents (`profit_cents`). |
-| `units_30d_min` | none | Minimum estimated units in 30 days (`units_30d`). |
+| `roi_min` | 0.05 | Minimum ROI as a ratio, like each row's `profit.roi` (0.15 = 15%), in whole-percent steps. |
+| `profit_min_cents` | 100 | Minimum profit per unit, in cents (`profit.profit_cents`). |
+| `units_30d_min` | none | Minimum estimated units in 30 days (`sales_30d.units`). |
 | `offers_count_max` | none | Most sellers on the listing (`offers_count`). |
 | `hide_walmart` | false | Leave out listings where Walmart.com holds the buy box. |
 
@@ -77,8 +78,15 @@ Each threshold is named after the result field it filters, plus `_min` or `_max`
 
 Most scans of a few hundred codes finish within minutes. Large lists take longer.
 
+## Safe retries
+
+Send an `Idempotency-Key` header with each start. If the connection drops and you retry with the same key within 24 hours, you get the first scan back (same `scan_id`, header `Idempotent-Replayed: true`) and nothing is charged again.
+
+- Same key, different request: `400`. Use a new key for a new scan.
+- Same key while the first request is still starting: `409 CONFLICT`. Retry in a few seconds.
+
 ## Good to know
 
-- Lost a `scan_id`? [`GET /bulk/scans`](/guides/api-bulk-list) lists your recent scans. Check it before sending the same list again, since a new scan is charged again.
+- Lost a `scan_id`? [`GET /bulk/scans`](/guides/api-bulk-list) lists your recent scans. Without an `Idempotency-Key`, sending the same list again starts and charges a new scan.
 - Lists over 10,000 codes: split them into several scans.
 - You can also open any API scan in the Rivin app under **Bulk Intelligence**.

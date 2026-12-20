@@ -44,9 +44,13 @@ curl "https://rivin.ai/api/v2/bulk/scans/$SCAN_ID/rows?filter=winners&sort=roi&d
 
 ## Reading the response
 
-- **`result`**: `matched`, `no_match`, `invalid` (with `invalid_reason`), `repeated` (an earlier row had the same code; it shows that row's match) or `error`.
-- **`match_type`**: `barcode`, `item_id` or `ai`. **`confidence`**: `high`, `medium`, `low` or `very_low`. Low and very low matches are never Winners until you confirm them in the app.
+Each line is grouped the same way as [product details](/guides/api-items), with the same names and units. A group is `null` when there's nothing in it.
+
+- **`status`**: `matched`, `no_match`, `invalid` (with `invalid_reason`), `repeated` (an earlier row had the same code; it shows that row's match) or `error`.
+- **`buybox`**: `{ price_cents, seller: { id, name, is_walmart } }`.
+- **`fees`**: `{ referral_cents, wfs_cents, total_cents, weight_source }`. `weight_source` is `listing` or `estimated`, like `package.source` in product details.
+- **`profit`**: `{ cost_cents, profit_cents, roi, margin }`. `roi` and `margin` are decimals: `0.56` is 56%. `cost_cents` is your cost × `pack_multiple`.
+- **`sales_30d`**: `{ units, revenue_cents }`, estimates for the last 30 days. **`estimating`** is `true` while they're still being worked out.
+- **`match`**: `{ type, confidence }`. `type` is `barcode`, `item_id` or `ai`; `confidence` is `high`, `medium`, `low` or `very_low`. Low and very low matches are never Winners until you confirm them in the app.
 - **`pack`** is set when the listing's pack differs from yours, for example `{ "file": 1, "walmart": 2 }`.
-- **`buybox_seller`**, **`offers_count`**, **`reviews_count`**, **`referral_cents`**, **`wfs_cents`**, **`roi`** and **`margin`** use the same names and units as [product details](/guides/api-items). `roi` and `margin` are decimals: `0.56` is 56%.
-- **`units_30d`** and **`revenue_30d_cents`** are estimates for the last 30 days. **`estimating`** is `true` while they're still being worked out.
-- **`weight_estimated`** is `true` when the WFS fee uses an estimated weight.
+- **`total_count`** is the number of lines matching your filter.
