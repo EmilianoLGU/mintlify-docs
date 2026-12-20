@@ -9,13 +9,7 @@ keywords:
   - "profit"
   - "roi"
   - "api"
-tag: "Coming soon"
-playground: "none"
 ---
-
-<Note>
-  **Coming soon.** The Bulk API is in testing. This page shows the formats it uses.
-</Note>
 
 Returns a scan's results: every column of the Bulk results table in the app, with the same filters and sort. Free: it was paid for when the scan started.
 
@@ -23,7 +17,7 @@ Returns a scan's results: every column of the Bulk results table in the app, wit
 
 Like the app, a scan returns **one result per product variant matched**. A row from your list can match several variants of the same product (sizes, packs), so a list of 500 rows can return more than 500 results. Rows with no match, an invalid code or a repeated code get one result each.
 
-- **`row`** is your row number (from 1) and **`input`** is your row as you sent it.
+- **`row`** is your row number (from 1) and **`input`** is your row as you sent it. Every result of the same row has the same `row`, so group by it to get back to your list.
 - **`match_no`** is `0` for the main match, then `1`, `2`… for the other variants.
 - **`pack_multiple`** is the variant's units ÷ your units. Profit uses your cost × `pack_multiple`, so it compares like with like.
 
@@ -41,6 +35,8 @@ Like the app, a scan returns **one result per product variant matched**. A row f
 curl "https://rivin.ai/api/v2/bulk/scans/$SCAN_ID/results?filter=winners&sort=profit_cents&dir=desc" \
   -H "Authorization: Bearer $RIVIN_API_KEY"
 ```
+
+To read every result, call again with each `next_cursor` until it is `null`, keeping the same `filter`, `sort`, `dir` and `limit`. Pages are cut by result, so one row's matches can be split across two pages.
 
 ## Reading the response
 
