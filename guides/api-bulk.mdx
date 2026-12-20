@@ -36,7 +36,8 @@ Send your product list as JSON and Rivin runs it exactly like a [Bulk Intelligen
 | `rows` | Yes | 1 to 10,000 products. |
 | `rows[].code` | Yes | UPC, EAN, GTIN-14 or Walmart item ID. **Send it as text** so leading zeros survive. |
 | `rows[].cost_cents` | No | Your unit cost, in cents. Needed for profit, ROI and margin. |
-| `rows[].title`, `rows[].brand` | No | Your product title and brand. They turn on AI matching and the pack check. |
+| `rows[].title` | No | Your product title. Turns on AI matching and the pack check. Rows without one get barcode matching only. |
+| `rows[].brand` | No | Your brand. Not needed for AI matching, but makes it more accurate when the title leaves the brand out. |
 | Any other field | No | Returned untouched in each result row's `input`, so you can match results back to your own records. |
 | `name` | No | Label shown in the Bulk list in the app. Default "API scan". |
 | `thresholds` | No | The Winners rules, the same as in the app (below). |
