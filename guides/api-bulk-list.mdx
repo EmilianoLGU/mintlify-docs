@@ -15,6 +15,21 @@ playground: "none"
   **Coming soon.** The Bulk API is in testing. This page shows the formats it uses.
 </Note>
 
-Returns your workspace's 50 most recent Bulk scans, from the API and from uploads in the app. Free.
+Returns your workspace's Bulk scans, newest first, from the API and from uploads in the app. Free.
 
-Use it to find a scan whose `scan_id` you lost, for example after a timeout, before sending the same list again: a new scan is charged again.
+Use it to find a scan whose `scan_id` you lost, for example after a timeout, before sending the same list again: a new scan is charged again. For one scan's progress, use [`GET /bulk/scans/{scan_id}`](/guides/api-bulk-scan).
+
+## Filters and paging
+
+| Parameter | Values |
+| --- | --- |
+| `status` | `queued`, `processing`, `completed` or `failed`. Leave it out for every scan. |
+| `limit` | `1` to `100` scans per page. Default `50`. |
+| `cursor` | `next_cursor` from the previous page. `null` means the last page. |
+
+```bash
+curl "https://rivin.ai/api/v2/bulk/scans?status=processing" \
+  -H "Authorization: Bearer $RIVIN_API_KEY"
+```
+
+Each scan's **`source`** is `api` when it was started through the API and `app` when it was uploaded in the Rivin app.
