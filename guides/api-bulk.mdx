@@ -81,7 +81,7 @@ Most scans of a few hundred codes finish within minutes. Large lists take longer
 
 ## Get notified when a scan finishes
 
-In the Rivin app, open **Webhooks**, add an endpoint (HTTPS) and tick **`bulk.scan.completed`** under **Bulk scans**. Every scan in the workspace that finishes, from the API or the app, is then sent there:
+In the Rivin app, open **Webhooks**, add an endpoint (HTTPS) and tick **`bulk.scan.completed`** under **Bulk scans**. Every scan in the workspace that finishes, from the API or the app, is then sent there as soon as it finishes, usually within seconds:
 
 ```json
 {
@@ -94,7 +94,9 @@ In the Rivin app, open **Webhooks**, add an endpoint (HTTPS) and tick **`bulk.sc
 
 - `scan` is the same object [`GET /bulk/scans/{scan_id}`](/guides/api-bulk-scan) returns. Read the results from [`/rows`](/guides/api-bulk-rows); rows aren't in the webhook.
 - Each request is signed: the `Rivin-Signature` header is `t=<unix time>,v1=<signature>`, where the signature is the HMAC-SHA256 of `<t>.<raw body>` with your endpoint's signing secret, in hex. Check it before trusting the body.
-- Answer with any `2xx`. Other answers are retried after 1 minute, 5 minutes, 30 minutes, 2 hours and 12 hours, with the same `id`, so ignore an `id` you've already handled.
+- Answer with any `2xx` within 10 seconds. Other answers are retried after 1 minute, 5 minutes, 30 minutes, 2 hours and 12 hours, with the same `id`, so ignore an `id` you've already handled.
+- A scan reopened in the app (new thresholds, or full details for every match) sends a new event when it finishes again, with a new `id` (ending `_2`, `_3`, …) and the updated numbers.
+- Every delivery shows in the **Delivery log** on the Webhooks page.
 - Endpoints set to all Oversight events don't receive scans; tick `bulk.scan.completed` to get them.
 
 ## Safe retries
