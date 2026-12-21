@@ -8,13 +8,7 @@ keywords:
   - "bulk scan"
   - "scan status"
   - "api"
-tag: "Coming soon"
-playground: "none"
 ---
-
-<Note>
-  **Coming soon.** The Bulk API is in testing. This page shows the formats it uses.
-</Note>
 
 Returns one scan's status and progress, so you know when its results are complete. Free.
 
@@ -23,16 +17,17 @@ Returns one scan's status and progress, so you know when its results are complet
 | `status` | Meaning |
 | --- | --- |
 | `queued` | Waiting to start. |
-| `processing` | Matching, then full details and 30-day units. Rows are readable, but some values are still filling in. |
+| `processing` | Matching, then full details and 30-day units. Results are readable, but some values are still filling in. |
 | `completed` | Done. Read the [results](/guides/api-bulk-rows). |
 | `failed` | Something went wrong on our side. Credits for unprocessed rows are refunded. |
 
 ## Reading the response
 
-- **`progress.done_pct`** is one number for a progress bar, 0 to 100: `0` while queued, `100` only once the scan is completed.
-- **`matched_count`** counts your codes found on Walmart. **`matches_count`** counts the product variants they matched; one code can match several (sizes, packs), each its own line in the [results](/guides/api-bulk-rows). **`winners_count`** counts rows passing your thresholds.
+- **`progress.done_pct`** is one number for a progress bar, 0 to 100: `0` while queued, `100` only once the scan is completed. 30-day unit estimates come last and fill the final stretch (60 to 99); `progress.units_queued` and `progress.units_done` count them.
+- **`matched_count`** counts your codes found on Walmart. **`matches_count`** counts the product variants they matched; one code can match several (sizes, packs), each its own result in the [results](/guides/api-bulk-rows). **`winners_count`** counts your rows passing the thresholds.
 - **`repeated_count`** and **`invalid_count`** are the free rows: codes you sent more than once, and rows without a valid code.
 - **`error_count`** counts rows the scan couldn't check. Their credits are refunded.
+- Once the scan is `completed`, `matched_count` + `no_match_count` + `error_count` = `codes_count`.
 - **`progress.codes_done`** is codes matched or found to have no match; **`progress.details_done`** is product variants with full details, out of **`progress.details_queued`**.
 - **`credits_used`** is what the scan has cost. **`source`** is `api` or `app` (uploaded in the Rivin app).
 - **`completed_at`** is when the scan finished, `null` while it runs.

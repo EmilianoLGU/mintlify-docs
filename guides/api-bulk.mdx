@@ -10,15 +10,13 @@ keywords:
   - "product list"
   - "supplier list"
   - "api"
-tag: "Coming soon"
-playground: "none"
 ---
 
 Send your product list as JSON and Rivin runs it exactly like a [Bulk Intelligence](/guides/bulk-intelligence) upload: barcode matching, AI matching on title and brand, the pack check, fees, profit, full details for Winners and estimated units for 30 days. The numbers match the app line for line, and the scan also shows up in your workspace's Bulk list.
 
-<Note>
-  **Coming soon.** The Bulk API is in testing. This page shows the request and response formats it uses, so you can build against it now. Ask your Rivin contact for early access.
-</Note>
+<Warning>
+  Requests sent with **Try it** start real scans and use your workspace's credits.
+</Warning>
 
 ## Credits
 
@@ -47,6 +45,7 @@ Send your product list as JSON and Rivin runs it exactly like a [Bulk Intelligen
 curl -X POST "https://rivin.ai/api/v2/bulk/scans" \
   -H "Authorization: Bearer $RIVIN_API_KEY" \
   -H "Content-Type: application/json" \
+  -H "Idempotency-Key: drybar-12-14-v1" \
   -d '{
     "name": "DRYBAR 12-14",
     "thresholds": { "roi_min": 0.15, "profit_min_cents": 300 },
@@ -65,7 +64,7 @@ Each threshold is named after the result field it filters, plus `_min` or `_max`
 
 | Field | Default | Meaning |
 | --- | --- | --- |
-| `roi_min` | 0.05 | Minimum ROI as a ratio, like each row's `profit.roi` (0.15 = 15%), in whole-percent steps. |
+| `roi_min` | 0.05 | Minimum ROI as a ratio, like each result's `profit.roi` (0.15 = 15%), in whole-percent steps. |
 | `profit_min_cents` | 100 | Minimum profit per unit, in cents (`profit.profit_cents`). |
 | `units_30d_min` | none | Minimum estimated units in 30 days (`sales_30d.units`). |
 | `offers_count_max` | none | Most sellers on the listing (`offers_count`). |
@@ -75,7 +74,7 @@ Each threshold is named after the result field it filters, plus `_min` or `_max`
 
 1. **Start:** you get `202` at once with a `scan_id`. Keep it.
 2. **Wait:** get a [`bulk.scan.completed` webhook](#get-notified-when-a-scan-finishes), or poll [`GET /bulk/scans/{scan_id}`](/guides/api-bulk-scan) at the pace its `Retry-After` header gives (30 seconds). Matching finishes first; full details and 30-day units fill in after.
-3. **Read** [`GET /bulk/scans/{scan_id}/results`](/guides/api-bulk-rows) once `status` is `completed`. You can read results while it runs, but some values are still filling in.
+3. **Read** [`GET /bulk/scans/{scan_id}/results`](/guides/api-bulk-rows) once `status` is `completed`, passing each `next_cursor` back until it is `null`. You can read results while it runs, but some values are still filling in.
 
 Most scans of a few hundred codes finish within minutes. Large lists take longer.
 
@@ -92,7 +91,7 @@ In the Rivin app, open **Webhooks**, add an endpoint (HTTPS) and tick **`bulk.sc
 }
 ```
 
-- `scan` is the same object [`GET /bulk/scans/{scan_id}`](/guides/api-bulk-scan) returns. Read the results from [`/results`](/guides/api-bulk-rows); they aren't in the webhook.
+- `scan` is the same object [`GET /bulk/scans/{scan_id}`](/guides/api-bulk-scan) returns. The webhook only says the scan is done: read the results from [`/results`](/guides/api-bulk-rows); they aren't in the webhook.
 - Each request is signed: the `Rivin-Signature` header is `t=<unix time>,v1=<signature>`, where the signature is the HMAC-SHA256 of `<t>.<raw body>` with your endpoint's signing secret, in hex. Check it before trusting the body.
 - Answer with any `2xx` within 10 seconds. Other answers are retried after 1 minute, 5 minutes, 30 minutes, 2 hours and 12 hours, with the same `id`, so ignore an `id` you've already handled.
 - A scan reopened in the app (new thresholds, or full details for every match) sends a new event when it finishes again, with a new `id` (ending `_2`, `_3`, …) and the updated numbers.

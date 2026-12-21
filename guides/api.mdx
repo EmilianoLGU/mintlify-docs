@@ -19,7 +19,10 @@ keywords:
 | [`GET /items/{item_id}/buybox`](/guides/api-buybox) | Buy box price and holder over time, with stats for every window | 50 / 100 / 150 |
 | [`GET /items/{item_id}/sales`](/guides/api-sales) | Estimated units and revenue by day, split by seller | 200 / 400 / 600 |
 | [`GET /sellers/{seller_id}`](/guides/api-sellers) | One seller: profile, rating and contact details | 250 |
-| **Coming soon: Bulk scans.** Send a product list (UPC, EAN, GTIN or item ID) and get the same matches, fees, profit and 30-day sales as Bulk in the app, for 6 credits per code. The request and response formats are already documented: [start a scan](/guides/api-bulk), [scan status](/guides/api-bulk-scan), [results](/guides/api-bulk-rows) and [recent scans](/guides/api-bulk-list). |
+| [`POST /bulk/scans`](/guides/api-bulk) | Start a scan of a product list (UPC, EAN, GTIN or item ID): the same matches, fees, profit and 30-day sales as Bulk in the app | 6 per code |
+| [`GET /bulk/scans/{scan_id}`](/guides/api-bulk-scan) | One scan's status and progress | Free |
+| [`GET /bulk/scans/{scan_id}/results`](/guides/api-bulk-rows) | A scan's results, page by page | Free |
+| [`GET /bulk/scans`](/guides/api-bulk-list) | Your workspace's recent scans | Free |
 
 **More endpoints are coming soon:** offers, seller listings, barcode lookups, Oversight monitoring with webhooks, and Discovery search.
 
@@ -40,7 +43,7 @@ curl "https://rivin.ai/api/v2/items/100824391" \
 ## Credits
 
 - API calls use the same credits as your workspace in the app.
-- Every call has a flat price, shown on each endpoint's page.
+- Every call has a flat price, shown on each endpoint's page. A Bulk scan costs 6 credits per unique code, charged when it starts; reading scans and results is free.
 - Every response carries `X-Credits-Used` and `X-Credits-Remaining` headers.
 - Invalid requests are free.
 - Every response carries an `X-Request-Id` header. Include it when you contact support.
@@ -60,13 +63,14 @@ curl "https://rivin.ai/api/v2/items/100824391" \
 
 | Status | Code | Meaning |
 | --- | --- | --- |
-| 202 | `DATA_PENDING` | We're pulling this product's data. Retry the same call after the `Retry-After` seconds. Free. |
+| 202 | `DATA_PENDING` | Products and sellers: we're pulling this data. Retry the same call after the `Retry-After` seconds. Free. (Starting a Bulk scan also answers `202`, with the new scan, not an error.) |
 | 400 | `INVALID_ITEM_ID`, `INVALID_SELLER_ID`, `INVALID_RANGE`, `REQUEST_REJECTED` | The request is malformed. Free. |
 | 401 | `UNAUTHORIZED` | The API key is missing or invalid. |
 | 402 | `PAYMENT_REQUIRED` | Your plan doesn't include the API. |
 | 402 | `NOT_ENOUGH_CREDITS` | Your workspace has too few credits left. Free. |
 | 403 | `FORBIDDEN` | The API isn't turned on for your workspace. |
-| 404 | `NOT_FOUND` | No Walmart listing (or seller) has this ID. |
+| 404 | `NOT_FOUND` | No Walmart listing, seller or scan has this ID. |
+| 409 | `CONFLICT` | A Bulk scan start with the same `Idempotency-Key` is still running. Retry in a few seconds. Free. |
 | 429 | `RATE_LIMITED` | Too many requests this minute. Retry after `Retry-After` seconds. |
 | 500 | `INTERNAL_ERROR` | Something went wrong on our side. Retry, or send us the `X-Request-Id`. |
 
