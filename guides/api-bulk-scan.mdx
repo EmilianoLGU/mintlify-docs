@@ -23,7 +23,7 @@ Returns one scan's status and progress, so you know when its results are complet
 
 ## Reading the response
 
-- **`progress.done_pct`** is one number for a progress bar, 0 to 100: `0` while queued, `100` only once the scan is completed.
+- **`progress.done_pct`** is one number for a progress bar, 0 to 100: `0` while queued, `100` only once the scan is completed. 30-day unit estimates come last and fill the final stretch (60 to 99); `progress.units_queued` and `progress.units_done` count them.
 - **`matched_count`** counts your codes found on Walmart. **`matches_count`** counts the product variants they matched; one code can match several (sizes, packs), each its own result in the [results](/guides/api-bulk-rows). **`winners_count`** counts your rows passing the thresholds.
 - **`repeated_count`** and **`invalid_count`** are the free rows: codes you sent more than once, and rows without a valid code.
 - **`error_count`** counts rows the scan couldn't check. Their credits are refunded.
