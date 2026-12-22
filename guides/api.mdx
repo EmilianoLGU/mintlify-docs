@@ -19,7 +19,10 @@ keywords:
 | [`GET /items/{item_id}/buybox`](/guides/api-buybox) | Buy box price and holder over time, with stats for every window | 50 / 100 / 150 |
 | [`GET /items/{item_id}/sales`](/guides/api-sales) | Estimated units and revenue by day, split by seller | 200 / 400 / 600 |
 | [`GET /sellers/{seller_id}`](/guides/api-sellers) | One seller: profile, rating and contact details | 250 |
-| **Coming soon: Bulk scans.** Send a product list (UPC, EAN, GTIN or item ID) and get the same matches, fees, profit and 30-day sales as Bulk in the app, for 6 credits per code. The request and response formats are already documented: [start a scan](/guides/api-bulk), [scan status](/guides/api-bulk-scan), [results](/guides/api-bulk-rows) and [recent scans](/guides/api-bulk-list). |
+| [`POST /bulk/scans`](/guides/api-bulk) | Starts a Bulk scan of up to 10,000 codes (UPC, EAN, GTIN or item ID): the same matches, fees, profit and 30-day sales as Bulk in the app | 6 per code |
+| [`GET /bulk/scans/{scan_id}`](/guides/api-bulk-scan) | A scan's status and progress | Free |
+| [`GET /bulk/scans/{scan_id}/results`](/guides/api-bulk-rows) | A scan's results, with 30, 90 and 180-day average buy box prices | Free |
+| [`GET /bulk/scans`](/guides/api-bulk-list) | Your recent scans | Free |
 
 **More endpoints are coming soon:** offers, seller listings, barcode lookups, Oversight monitoring with webhooks, and Discovery search.
 
@@ -66,7 +69,8 @@ curl "https://rivin.ai/api/v2/items/100824391" \
 | 402 | `PAYMENT_REQUIRED` | Your plan doesn't include the API. |
 | 402 | `NOT_ENOUGH_CREDITS` | Your workspace has too few credits left. Free. |
 | 403 | `FORBIDDEN` | The API isn't turned on for your workspace. |
-| 404 | `NOT_FOUND` | No Walmart listing (or seller) has this ID. |
+| 404 | `NOT_FOUND` | No Walmart listing, seller or Bulk scan has this ID. |
+| 409 | `CONFLICT` | A request with the same `Idempotency-Key` is still starting its scan. Retry in a few seconds. Free. |
 | 429 | `RATE_LIMITED` | Too many requests this minute. Retry after `Retry-After` seconds. |
 | 500 | `INTERNAL_ERROR` | Something went wrong on our side. Retry, or send us the `X-Request-Id`. |
 
