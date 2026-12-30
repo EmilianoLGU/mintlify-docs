@@ -34,7 +34,6 @@ Every call is a flat price, charged only when `status` is `ok`. Products with to
 - In each window, `sellers` plus `unattributed` equal the window total, and their shares add up to 1. Units are split by how long each seller held the buy box.
 - Averages per day are divided by `days_covered`, the days in the window that have figures.
 - **`daily`** has one row per day, oldest first: `[day, units, revenue_cents, price_cents]`. `price_cents` is the buy box price behind that day's revenue, or `null` when no price is known. Days without an estimate are left out, never filled with zeros.
-- **`projected_from`** is the first day projected from the recent sales rate rather than estimated from activity. `null` when no day in the range is projected.
 
 ## Days and times
 
