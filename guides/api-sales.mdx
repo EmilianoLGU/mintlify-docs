@@ -39,6 +39,12 @@ Every call is a flat price, charged only when `status` is `ok`. Products without
 
 **Sales values can be `null`.** When there isn't enough data to give an estimate for the range you asked for, `status` is `not_enough_data` and `stats` is `null`. Values inside `stats` can also be `null`. Handle `null` in your code, and don't read it as zero sales.
 
+A range can have an estimate while a shorter window inside it doesn't. Each window in `stats` has its own `status`: `ok`, or `not_enough_data` when that window has no estimate. Its units, revenue and averages are then `null`, and `days_covered` is `0`.
+
+<Note>
+  The `status` in each window starts Saturday, January 2, 2027 at 12 a.m. Pacific. Until then, a window with no estimate shows `0` for units and revenue. Check for `days_covered: 0` to spot it.
+</Note>
+
 ## Days and times
 
 - **Days are US Central time** (America/Chicago), midnight to midnight, the same days the Rivin app's sales chart shows.

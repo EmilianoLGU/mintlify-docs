@@ -48,6 +48,20 @@ Each result is grouped the same way as [product details](/guides/api-items), wit
 - **`buybox`**: `{ price_cents, seller: { id, name, is_walmart }, avg_30d_cents, avg_90d_cents, avg_180d_cents, price_history_days }`. The averages are the buy box price over the last 30, 90 and 180 days, updated daily, and `null` when we have no price in that window. Products new to Rivin start with no averages. `price_history_days` is how many of the last 180 days have a known price, so you can tell a full average from one based on a few days. For the full history, use [buy box history](/guides/api-buybox).
 - **`fees`**: `{ referral_cents, wfs_cents, total_cents, weight_source }`. `weight_source` is `listing` or `estimated`, like `package.source` in product details.
 - **`profit`**: `{ cost_cents, profit_cents, roi, margin }`. `roi` and `margin` are decimals: `0.56` is 56%. `cost_cents` is your cost per unit as you sent it; `profit_cents`, `roi` and `margin` use it × `pack_multiple`.
-- **`sales_30d`**: `{ status, units, revenue_cents }`, estimates for the last 30 days. `status` is `pending` while the scan will still estimate that variant (read the results again once the scan is `completed`), `ok` once `units` and `revenue_cents` are set (`0` means it isn't selling), or `not_estimated` when the scan tried and has no estimate for that variant. `units` and `revenue_cents` are `null` unless `status` is `ok`.
+- **`sales_30d`**: `{ status, units, revenue_cents }`, estimates for the last 30 days. `status` is `pending` while the scan will still estimate that variant (read the results again once the scan is `completed`), `ok` once `units` and `revenue_cents` are set, `not_enough_data` when there isn't enough data to estimate that variant's sales, or `not_estimated` when the scan couldn't work out an estimate. `units` and `revenue_cents` are `null` unless `status` is `ok`. More on `null` at the end of this page.
 - **`pack_check`** is set when the variant's pack differs from yours, for example `{ "file_pack_size": 1, "walmart_pack_size": 2, "status": "pending" }`. `status` is `pending` (not answered yet; never a Winner until you answer it in the app), `same` (you confirmed it's the same pack) or `multiplied` (priced as the Walmart pack).
 - **`results_count`** is the number of results matching your filter, across all pages.
+
+## When there isn't enough data
+
+**`null` means no estimate, not zero sales.** When there isn't enough data to estimate a variant's sales, `sales_30d` is:
+
+```json
+{ "status": "not_enough_data", "units": null, "revenue_cents": null }
+```
+
+Sorting by `units_30d` or `revenue_30d_cents` puts these results last, in both directions.
+
+<Note>
+  This starts Saturday, January 2, 2027 at 12 a.m. Pacific. Until then, these results can show `0` with `status: "ok"` and sort as `0`, so don't read that `0` as zero sales.
+</Note>
