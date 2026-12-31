@@ -54,7 +54,7 @@ curl -X POST "https://rivin.ai/api/v2/bulk/scans" \
 
 ### Thresholds
 
-Rows passing every threshold are **Winners**. Winners get full details (all sellers, fresh reviews and sales), as in the app.
+Rows passing every threshold are **Winners**. Winners get full details (all sellers and fresh sales estimates), as in the app.
 
 Each threshold is named after the result field it filters, plus `_min` or `_max`, in the same units. Any of them can be `null` (no limit). Unknown names are rejected with `400`, so a typo never silently drops a rule.
 

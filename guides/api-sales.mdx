@@ -26,14 +26,18 @@ Returns the **Sales** section from the Rivin app: estimated units and revenue fo
 | `90d`, `180d`, `1y` | 400 |
 | `3y` | 600 |
 
-Every call is a flat price, charged only when `status` is `ok`. Products with too little volume to estimate (`not_enough_reviews`) or with no estimate yet (`not_estimated`) are free, and return `stats: null` and an empty `daily`.
+Every call is a flat price, charged only when `status` is `ok`. Products without enough data to estimate (`not_enough_data`) or with no estimate yet (`not_estimated`) are free, and return `stats: null` and an empty `daily`.
 
 ## Reading the response
 
 - **`stats`** has one block for every window up to the range you asked for. A `1y` call returns `last_30d`, `last_90d`, `last_180d` and `last_1y`.
-- In each window, `sellers` plus `unattributed` equal the window total, and their shares add up to 1. Units are split by how long each seller held the buy box.
+- In each window, `sellers` plus `unattributed` equal the window total, and their shares add up to 1.
 - Averages per day are divided by `days_covered`, the days in the window that have figures.
 - **`daily`** has one row per day, oldest first: `[day, units, revenue_cents, price_cents]`. `price_cents` is the buy box price behind that day's revenue, or `null` when no price is known. Days without an estimate are left out, never filled with zeros.
+
+## When there isn't enough data
+
+**Sales values can be `null`.** When there isn't enough data to give an estimate for the range you asked for, `status` is `not_enough_data` and `stats` is `null`. Values inside `stats` can also be `null`. Handle `null` in your code, and don't read it as zero sales.
 
 ## Days and times
 
