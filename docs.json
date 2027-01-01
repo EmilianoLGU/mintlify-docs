@@ -104,5 +104,11 @@
       ],
       "prefill": true
     }
+  },
+  "integrations": {
+    "posthog": {
+      "apiKey": "phc_tVeWtvzedUYxSmBXp6b8h5Kaq4wbHyr9sLAcG9j7uRXR",
+      "sessionRecording": true
+    }
   }
 }
