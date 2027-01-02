@@ -41,6 +41,8 @@ Every call is a flat price, charged only when `status` is `ok`. Products without
 
 A range can have an estimate while a shorter window inside it doesn't. Each window in `stats` has its own `status`: `ok`, or `not_enough_data` when that window has no estimate. Its units, revenue and averages are then `null`, and `days_covered` is `0`.
 
+Units can have a value while revenue is `null`. This happens when no price is known for the product: `revenue_cents`, `avg_daily_revenue_cents` and `avg_price_cents` are `null` for the window, and so is `revenue_cents` for each seller. `status` is still `ok`.
+
 ## Days and times
 
 - **Days are US Central time** (America/Chicago), midnight to midnight, the same days the Rivin app's sales chart shows.
